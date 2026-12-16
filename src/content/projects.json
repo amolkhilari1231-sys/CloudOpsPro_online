@@ -1,0 +1,2371 @@
+[
+  {
+    "id": "hub-spoke-azure-landing-zone",
+    "status": "Completed",
+    "domain": "Azure & Migration",
+    "track": "Personal Project / Lab",
+    "tag": "AZURE · TERRAFORM · HUB-SPOKE · 3-TIER ARCHITECTURE",
+    "title": "Three-Tier Azure Hub-Spoke Landing Zone",
+    "summary": "A secure Azure cloud foundation combining Hub-and-Spoke network isolation with a Three-Tier (Frontend, Backend, Database) application architecture provisioned via modular Terraform.",
+    "clientBenefits": [
+      "Database stays 100% private with zero public IP exposure",
+      "Secure VM administration via Azure Bastion (no open SSH/RDP ports)",
+      "Reusable Terraform modules + Azure Blob remote state across Dev & Prod"
+    ],
+    "stack": [
+      "Microsoft Azure",
+      "Terraform",
+      "App Gateway WAF",
+      "Azure Firewall",
+      "Azure Bastion",
+      "NAT Gateway",
+      "Key Vault",
+      "Azure Monitor"
+    ],
+    "diagramType": "landing-zone",
+    "diagramImage": "/diagrams/arch-three-tier-landing-zone.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "When deploying an application onto Microsoft Azure, we need clear separation between the user-facing Frontend, the business-logic Backend, and the Database storing records—while keeping the entire cloud network secure, scalable, and easy to manage. Implementing Hub-Spoke Network Architecture together with Three-Tier Application Architecture solves this cleanly.",
+        "exampleTitle": "Simple Real-World Example: Manufacturing Sample Management System",
+        "examplePoints": [
+          "Frontend: Lab staff open the web portal in a browser to submit sample collection records.",
+          "Backend: The application server validates and processes sample testing logic.",
+          "Database: The database stores sample records and test reports securely without internet exposure."
+        ]
+      },
+      "architectureModel": {
+        "title": "Three-Tier Architecture Explained",
+        "intro": "The application is divided into three independent layers so each layer can be scaled, secured, and updated separately:",
+        "tiers": [
+          {
+            "name": "Tier 1 — Frontend (Presentation Layer)",
+            "description": "Where users interact with the application via browser—handling login, dashboards, and data entry forms.",
+            "examples": "React, Angular, Nginx Web Server, Frontend VM"
+          },
+          {
+            "name": "Tier 2 — Backend (Application Layer)",
+            "description": "Processes incoming user requests, runs business logic, and communicates securely with the database.",
+            "examples": "Python FastAPI, .NET API, Backend VM"
+          },
+          {
+            "name": "Tier 3 — Database (Data Layer)",
+            "description": "Stores application records and responds strictly to authorized queries coming from the Backend tier.",
+            "examples": "Azure SQL Database, PostgreSQL Flexible Server"
+          }
+        ],
+        "requestFlowAscii": "User Browser\n   |\n   v\nFrontend (Presentation Layer)\n   |\n   v\nBackend API (Application Layer)\n   |\n   v\nDatabase (Data Layer)\n   |\n   v\nBackend API -> Frontend -> User receives response",
+        "importantNote": "Important Rule: The Database must never be directly reachable from the public internet. Users only reach the Frontend, and only the Backend communicates with the Database."
+      },
+      "coreConcept": {
+        "title": "Hub-Spoke Network Architecture Explained",
+        "summary": "In Azure, we split networking into multiple Virtual Networks (VNets): one central Hub VNet for shared security/connectivity, and separate Spoke VNets for Dev and Production workloads.",
+        "columns": [
+          {
+            "name": "Hub VNet (Central Security & Shared Services)",
+            "points": [
+              "Azure Firewall (centralized inspection & rules)",
+              "Azure Bastion (secure browser SSH/RDP access)",
+              "VPN Gateway / ExpressRoute Gateway",
+              "Shared DNS services & central monitoring"
+            ]
+          },
+          {
+            "name": "Spoke VNets (Isolated Environments)",
+            "points": [
+              "Connected to Hub privately via VNet Peering",
+              "Separate Dev Spoke VNet and Production Spoke VNet",
+              "Hosts Frontend, Backend, and Database subnets",
+              "Environment-specific workloads stay completely isolated"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: Think of the Hub as a company's main security reception gate, and each Spoke as a separate locked department (Dev, Prod). Every department has its own room, while security and entry controls are managed centrally at the Hub."
+      },
+      "completeArchitecture": {
+        "ascii": "INTERNET\n   |\n   v\nAzure Front Door (Optional Global Edge)\n   |\n   v\nApplication Gateway (Layer-7 WAF)\n   |\n   v\nProduction Frontend  --->  Production Backend  --->  Private Database\n\n+--------------------+--------------------+\n|                                         |\nv                                         v\nDEV SPOKE VNET (10.1.0.0/16)              PROD SPOKE VNET (10.2.0.0/16)\n|                                         |\n+--------------------+--------------------+\n                     | VNet Peering\n                     v\n             HUB VNET (10.0.0.0/16)\n      +--------------+--------------+\n      |              |              |\n      v              v              v\nAzure Firewall  Azure Bastion  VPN Gateway\n      |              |              |\n      +--------------+--------------+\n                     |\n                     v\n        Central Security & Connectivity",
+        "disclaimer": "Conceptual architecture. Actual packet routing depends on User-Defined Routes (UDRs), VNet peering settings, firewall policies, NSGs, and chosen ingress/egress rules."
+      },
+      "resourceGroups": {
+        "title": "Azure Resource Groups Design",
+        "columns": ["Resource Group", "Resources Contained"],
+        "rows": [
+          ["rg-management", "Shared Azure Monitor, Log Analytics, and governance resources"],
+          ["rg-connectivity", "Hub VNet, VNet Peering, and VPN/ExpressRoute Gateways"],
+          ["rg-hub-security", "Azure Firewall, Bastion, and shared security policies"],
+          ["rg-dev-network", "Dev Spoke VNet, Subnets, and Network Security Groups"],
+          ["rg-dev-compute", "Dev Frontend and Backend compute resources"],
+          ["rg-prod-network", "Prod Spoke VNet, Subnets, and Network Security Groups"],
+          ["rg-prod-compute", "Production Frontend and Backend compute resources"],
+          ["rg-prod-data", "Production Database and Storage Accounts"]
+        ],
+        "clarification": "Resource Group vs. Network Clarification: Resource Group = logical folder for organizing Azure resources (not a subnet); VNet = virtual network; Subnet = smaller IP segment inside a VNet; VM = compute resource."
+      },
+      "networkTables": [
+        {
+          "title": "Virtual Networks (VNets) Address Plan (Example Ranges)",
+          "columns": ["VNet", "Address Range", "Purpose"],
+          "rows": [
+            ["Hub VNet", "10.0.0.0/16", "Central security & shared connectivity"],
+            ["Dev VNet", "10.1.0.0/16", "Isolated Development workloads"],
+            ["Prod VNet", "10.2.0.0/16", "Isolated Production workloads"]
+          ],
+          "note": "Note: These are example CIDR ranges; in real projects we always verify existing corporate IP allocations to avoid overlap."
+        },
+        {
+          "title": "Hub VNet Subnets",
+          "columns": ["Subnet Name", "Example CIDR", "Purpose"],
+          "rows": [
+            ["AzureFirewallSubnet", "10.0.1.0/26", "Hosts Azure Firewall (exact subnet name required by Azure)"],
+            ["AzureBastionSubnet", "10.0.2.0/26", "Hosts Azure Bastion (exact subnet name required by Azure)"],
+            ["GatewaySubnet", "10.0.3.0/27", "Hosts VPN / ExpressRoute Gateway"]
+          ]
+        },
+        {
+          "title": "Dev VNet Subnets (10.1.0.0/16)",
+          "columns": ["Subnet", "CIDR", "Purpose"],
+          "rows": [
+            ["Frontend", "10.1.1.0/24", "Dev web / presentation resources"],
+            ["Backend", "10.1.2.0/24", "Dev API & application layer"],
+            ["Database", "10.1.3.0/24", "Dev database tier"]
+          ]
+        },
+        {
+          "title": "Prod VNet Subnets (10.2.0.0/16)",
+          "columns": ["Subnet", "CIDR", "Purpose"],
+          "rows": [
+            ["Frontend", "10.2.1.0/24", "Production web tier"],
+            ["Backend", "10.2.2.0/24", "Production application APIs"],
+            ["Database", "10.2.3.0/24", "Production private database"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Application Gateway + WAF", "role": "Receives incoming HTTPS web traffic, routes requests to backend pools, and blocks common OWASP web attacks." },
+        { "name": "Azure Firewall", "role": "Allows or denies network traffic based on centralized security rules; inspects outbound traffic and cross-network flows." },
+        { "name": "Azure Bastion", "role": "Provides secure RDP/SSH access to VMs directly from the Azure Portal over TLS without giving VMs public IP addresses." },
+        { "name": "NAT Gateway", "role": "Provides private subnet resources with predictable outbound internet connectivity using a static public egress IP." },
+        { "name": "NSG (Network Security Group)", "role": "Filters inbound and outbound traffic at the subnet or NIC level using priority-ordered port/IP rules." },
+        { "name": "VNet Peering", "role": "Connects Hub and Spoke VNets over private Azure backbone IPs (note: peering alone does not route via Firewall without UDRs)." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Frontend Security",
+            "rules": [
+              "Serve user-facing traffic strictly over HTTPS (443).",
+              "Protect web endpoints via Application Gateway WAF.",
+              "Restrict Frontend subnet inbound traffic with scoped NSG rules."
+            ]
+          },
+          {
+            "tier": "Backend Security",
+            "rules": [
+              "Never expose Backend servers directly to the public internet.",
+              "Allow inbound API traffic strictly from the Frontend subnet.",
+              "Enforce source IP and port restrictions via NSG rules."
+            ]
+          },
+          {
+            "tier": "Database & Secrets Security",
+            "rules": [
+              "Keep Database inside private subnet; allow only DB port from Backend subnet.",
+              "Disable public network access on managed databases where supported.",
+              "Store secrets in Azure Key Vault and authenticate with Managed Identity & RBAC."
+            ]
+          }
+        ],
+        "flowAscii": "Internet\n   | (HTTPS 443)\n   v\nApplication Gateway (WAF)\n   | (App Traffic)\n   v\nFrontend Subnet\n   | (API Traffic Only)\n   v\nBackend Subnet\n   | (DB Port Only)\n   v\nPrivate Database (No Public IP)"
+      },
+      "terraform": {
+        "intro": "Instead of manually clicking through the Azure Portal to build VNets, Subnets, NSGs, and VMs, we write Infrastructure as Code (IaC) using Terraform.",
+        "folderTree": "azure-landing-zone/\n├── main.tf\n├── variables.tf\n├── terraform.tfvars\n├── outputs.tf\n├── providers.tf\n├── backend.tf\n├── modules/\n│   ├── resource-group/\n│   ├── vnet/\n│   ├── subnet/\n│   ├── nsg/\n│   ├── peering/\n│   ├── firewall/\n│   ├── bastion/\n│   ├── vm/\n│   └── database/\n└── environments/\n    ├── dev/\n    └── prod/",
+        "fileTable": [
+          ["main.tf", "Main infrastructure composition calling modules"],
+          ["variables.tf", "Declares input variables and constraints"],
+          ["terraform.tfvars", "Supplies environment-specific values (Dev vs. Prod)"],
+          ["outputs.tf", "Exports Resource IDs, Subnet IDs, and Private IPs"],
+          ["providers.tf", "Configures azurerm provider and versions"],
+          ["backend.tf", "Configures remote Terraform state storage"],
+          ["modules/", "Reusable child infrastructure modules"]
+        ],
+        "executionAscii": "Terraform Code\n   |\n   v\nterraform init\n   |\n   v\nterraform validate\n   |\n   v\nterraform plan\n   |\n   v\nReview Infrastructure Changes\n   |\n   v\nterraform apply\n   |\n   v\nAzure Resources Created -> terraform output",
+        "commands": [
+          { "cmd": "terraform init", "desc": "Initializes Azure provider plugins and downloads modules." },
+          { "cmd": "terraform validate", "desc": "Checks syntax and internal configuration consistency." },
+          { "cmd": "terraform plan", "desc": "Previews exact additions, updates, and deletions before changing Azure." },
+          { "cmd": "terraform apply", "desc": "Provisions or updates Azure infrastructure safely." },
+          { "cmd": "terraform destroy", "desc": "Removes managed infrastructure (must be strictly restricted in Production)." }
+        ],
+        "moduleSnippetTitle": "Reusing One VNet Module Across Dev & Prod",
+        "moduleSnippet": "module \"dev_vnet\" {\n  source              = \"./modules/vnet\"\n  vnet_name           = \"dev-vnet\"\n  resource_group_name = \"rg-dev-network\"\n  location            = \"Central India\"\n  address_space       = [\"10.1.0.0/16\"]\n}\n\nmodule \"prod_vnet\" {\n  source              = \"./modules/vnet\"\n  vnet_name           = \"prod-vnet\"\n  resource_group_name = \"rg-prod-network\"\n  location            = \"Central India\"\n  address_space       = [\"10.2.0.0/16\"]\n}",
+        "moduleBenefits": [
+          "Eliminates duplicate code across Dev and Production.",
+          "Makes maintenance and upgrades centralized in one module.",
+          "Enforces standardized, compliant infrastructure across environments."
+        ]
+      },
+      "remoteBackend": {
+        "title": "Terraform Remote Backend (Azure Storage)",
+        "summary": "Terraform tracks deployed resource mappings inside a state file (`terraform.tfstate`). Keeping state on a local laptop breaks team collaboration, so we store it remotely in an Azure Storage Account Blob Container.",
+        "flowAscii": "Azure Subscription\n   |\n   v\nStorage Account\n   |\n   v\nBlob Container (tfstate)\n   |\n   v\nterraform.tfstate (Locked & Versioned)",
+        "benefits": [
+          "Shared state access across team members and CI/CD pipelines.",
+          "Automatic Azure Blob lease locking prevents concurrent conflicting applies.",
+          "Blob Versioning enables point-in-time recovery if state is overwritten."
+        ],
+        "warning": "Security Warning: Terraform state can contain sensitive resource attributes. Always enforce RBAC, private access restrictions, and encryption on the state Storage Account."
+      },
+      "cicd": {
+        "title": "Azure DevOps CI/CD Pipeline Automation",
+        "summary": "To automate infrastructure delivery cleanly, changes move from Git through validation, plan review, manual approval, and automated apply.",
+        "flowAscii": "Developer\n   |\n   v\nTerraform Code in Git\n   |\n   v\nAzure DevOps Pipeline\n   |\n   v\nTerraform Init -> Validate -> Plan\n   |\n   v\nManual Approval Gate\n   |\n   v\nTerraform Apply -> Azure Infrastructure",
+        "stages": [
+          ["Checkout", "Downloads repository source code"],
+          ["Init", "Initializes backend and provider plugins"],
+          ["Validate", "Checks HCL syntax and configuration rules"],
+          ["Plan", "Generates exact infrastructure change preview"],
+          ["Approval", "Reviewer inspects plan and approves deployment"],
+          ["Apply", "Provisions or updates Azure infrastructure"]
+        ],
+        "authNote": "Authentication & Governance: Pipelines authenticate via Azure DevOps Service Connections (Workload Identity Federation / Managed Identity preferred over static secrets), with separate approvals and variables for Dev and Prod."
+      }
+    },
+    "snippetTitle": "environments/preprod/main.tf",
+    "snippetLang": "hcl",
+    "snippet": "module \"hub_network\" {\n  source              = \"../../modules/vnet\"\n  resource_group_name = \"rg-network\"\n  vnet_name           = \"vnet-hub-${var.env}\"\n  address_space       = [\"10.0.0.0/16\"]\n  subnets             = var.hub_subnets\n}\n\nmodule \"spoke_app\" {\n  source              = \"../../modules/vnet\"\n  resource_group_name = \"rg-compute\"\n  vnet_name           = \"vnet-spoke-${var.env}\"\n  address_space       = [\"10.1.0.0/16\"]\n  subnets             = var.tier_subnets\n}",
+    "githubUrl": "https://github.com/amolkhilari1231-sys/Azure-enterprises-zone"
+  },
+  {
+    "id": "on-prem-to-azure-migration",
+    "customView": "azure-migration",
+    "status": "Completed",
+    "domain": "Azure & Migration",
+    "track": "Portfolio Lab · Simulated Enterprise Migration",
+    "tag": "AZURE MIGRATE · VMWARE ESXI · HUB-SPOKE · TERRAFORM · 20 SERVERS",
+    "title": "On-Premises Data Center to Microsoft Azure Cloud Migration",
+    "summary": "End-to-end 20-server manufacturing data center migration blueprint (VMware ESXi, Cisco Firewall, AD DS, Web/App/SQL & Dev/QA/Prod) into a Terraform-automated Azure Hub-Spoke Landing Zone.",
+    "clientBenefits": [
+      "Interactive On-Premises (20 VMs) & Target Azure Hub-Spoke Architecture Diagrams",
+      "10-Phase Animated Migration Process + 6Rs Strategy + Terraform & CI/CD Workflows",
+      "Filterable 20-Server Migration Inventory Dashboard (Sample / Demo Portfolio Lab Data)"
+    ],
+    "stack": [
+      "Microsoft Azure",
+      "Terraform",
+      "Azure Migrate",
+      "Azure Firewall",
+      "Azure Bastion",
+      "Azure Backup",
+      "Azure Monitor",
+      "Azure Key Vault",
+      "Microsoft Entra ID",
+      "App Gateway WAF",
+      "Azure Load Balancer",
+      "GitHub Actions",
+      "tfsec",
+      "Checkov",
+      "Azure SQL"
+    ],
+    "diagramType": "azure-migration",
+    "diagramImage": "/diagrams/arch-onprem-azure-migration.jpg",
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "axion-telemetry-platform",
+    "status": "Completed",
+    "domain": "Containers & Platform",
+    "track": "Personal Project / Lab",
+    "tag": "AXION TELEMETRY · FASTAPI · POSTGRESQL · TERRAFORM",
+    "title": "Axion Telemetry & NextOps One-Click Platform",
+    "summary": "Automated full-stack deployment platform orchestrating 4 repositories (Terraform Infra, PostgreSQL Migrations, FastAPI Backend, and React Dashboard) into Azure.",
+    "clientBenefits": [
+      "Coordinates infrastructure, database migrations, API, and UI in one workflow",
+      "Runs versioned SQL migrations safely with rollback scripts before API rollout",
+      "Supports isolated Preprod and Production environments via Terraform"
+    ],
+    "stack": [
+      "Terraform",
+      "GitHub Actions",
+      "FastAPI (Python)",
+      "PostgreSQL Flexible Server",
+      "SQL Migrations",
+      "React + Vite",
+      "Nginx",
+      "Docker"
+    ],
+    "diagramType": "axion-telemetry",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Real-world applications rarely consist of just one folder—they combine Cloud Infrastructure, a Database schema, a Backend API, and a Frontend Dashboard. Axion Telemetry & NextOps solves the deployment coordination problem by orchestrating all four repositories cleanly in sequence.",
+        "exampleTitle": "Simple Real-World Example: Industrial Telemetry Monitoring System",
+        "examplePoints": [
+          "Frontend (`nextops-dashboard`): Engineers view real-time telemetry charts and status panels in React.",
+          "Backend (`nextops-ingestion-service`): Python FastAPI ingests incoming telemetry payloads and serves query APIs.",
+          "Database (`nextops-database`): Azure PostgreSQL Flexible Server stores structured telemetry tables with safe SQL migrations."
+        ]
+      },
+      "architectureModel": {
+        "title": "Multi-Repository Full-Stack Architecture",
+        "intro": "Each component lives in its own focused repository and communicates over clean API and database contracts:",
+        "tiers": [
+          {
+            "name": "Presentation — nextops-dashboard",
+            "description": "React + TypeScript + Vite monitoring dashboard served through Docker + Nginx.",
+            "examples": "React, Vite, TypeScript, nginx.conf, Dockerfile"
+          },
+          {
+            "name": "Application — nextops-ingestion-service",
+            "description": "FastAPI service handling high-throughput telemetry ingestion, validation, and queries.",
+            "examples": "Python, FastAPI, main.py, models.py, database.py"
+          },
+          {
+            "name": "Data — nextops-database",
+            "description": "Versioned SQL schema extensions, telemetry tables, Python runner, and rollback SQL.",
+            "examples": "01-extensions.sql, 02-telemetry.sql, migrate.py, rollback.sql"
+          }
+        ],
+        "requestFlowAscii": "Telemetry Client / User\n   |\n   v\nNginx + React Dashboard (nextops-dashboard)\n   |\n   v\nFastAPI Ingestion & Query API (nextops-ingestion-service)\n   |\n   v\nAzure PostgreSQL Flexible Server (nextops-database)\n   |\n   v\nVerified Query Response -> Dashboard UI",
+        "importantNote": "Important Order Rule: Database schema migrations (`migrate.py`) must always execute and pass BEFORE the new FastAPI container starts serving traffic."
+      },
+      "coreConcept": {
+        "title": "Sequential One-Click Continuous Delivery",
+        "summary": "Instead of manually logging into servers to run SQL files and restart services, GitHub Actions coordinates infrastructure, database, backend, and frontend in deterministic stages.",
+        "columns": [
+          {
+            "name": "Infrastructure & Database Stages",
+            "points": [
+              "Provision Linux Compute & PostgreSQL via Terraform",
+              "Verify DB connectivity before running SQL",
+              "Apply `01-extensions.sql` and `02-telemetry.sql`",
+              "Keep `rollback.sql` ready for instant recovery"
+            ]
+          },
+          {
+            "name": "Application & UI Stages",
+            "points": [
+              "Build FastAPI container from `Dockerfile`",
+              "Verify `/health` endpoint responds 200 OK",
+              "Build React Vite bundle & copy to Nginx",
+              "Promote cleanly from Preprod to Production"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: Like building a house—you pour the foundation (Terraform) and lay plumbing (PostgreSQL) before moving in furniture (FastAPI & Dashboard)."
+      },
+      "completeArchitecture": {
+        "ascii": "GitHub Actions (One-Click CD Trigger: preprod / prod)\n   |\n   +---> [1] Axion-Telemetry (Terraform Apply -> Linux VM + PostgreSQL)\n   |\n   +---> [2] nextops-database (python migrate.py -> 01/02 SQL scripts)\n   |\n   +---> [3] nextops-ingestion-service (Docker FastAPI -> Health Check)\n   |\n   +---> [4] nextops-dashboard (React + Vite + Nginx -> Port 80)",
+        "disclaimer": "Conceptual multi-repo deployment workflow matching the 4 Axion/NextOps repositories on GitHub."
+      },
+      "resourceGroups": {
+        "title": "4-Repository Component Breakdown",
+        "columns": ["Repository", "Responsibility"],
+        "rows": [
+          ["Axion-Telemetry", "Modular Terraform Azure Infra (Preprod & Production)"],
+          ["nextops-database", "PostgreSQL SQL migrations (`migrate.py`) & `rollback.sql`"],
+          ["nextops-ingestion-service", "FastAPI telemetry ingestion & query backend (`main.py`)"],
+          ["nextops-dashboard", "React + Vite + Nginx real-time monitoring UI"]
+        ],
+        "clarification": "Separating repositories keeps database migrations, Python backend code, TypeScript UI, and Terraform HCL independently versioned and maintainable."
+      },
+      "networkTables": [
+        {
+          "title": "Environment & Service Configuration",
+          "columns": ["Component", "Runtime / Port", "Purpose"],
+          "rows": [
+            ["nextops-dashboard", "Nginx / Port 80", "Serves SPA frontend and proxies API calls"],
+            ["nextops-ingestion-service", "FastAPI / Port 8000", "Processes telemetry writes and read queries"],
+            ["nextops-database", "PostgreSQL / Port 5432", "Stores relational telemetry & time-series data"],
+            ["Axion-Telemetry", "Terraform HCL", "Creates Azure Compute, VNet & PostgreSQL"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Terraform (Axion-Telemetry)", "role": "Creates reproducible Preprod and Production Azure infrastructure." },
+        { "name": "Azure PostgreSQL Flexible Server", "role": "Managed relational database storing telemetry records securely." },
+        { "name": "FastAPI + SQLAlchemy/Models", "role": "Validates incoming payloads via `models.py` and persists via `database.py`." },
+        { "name": "Nginx + React Dashboard", "role": "Delivers fast browser visualization for live system telemetry." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Database & Migration Safety",
+            "rules": [
+              "Credentials loaded via environment variables (`.env.example` template, never hardcoded).",
+              "Rollback SQL (`rollback.sql`) maintained alongside forward migrations."
+            ]
+          },
+          {
+            "tier": "Environment & Runtime Controls",
+            "rules": [
+              "Separate `preprod` and `prod` Terraform variable files.",
+              "Container health checks validate API readiness before traffic cutover."
+            ]
+          }
+        ],
+        "flowAscii": "Secrets in CI/CD Env\n   |\n   v\nTerraform Provisioning -> PostgreSQL Private Connection\n   |\n   v\nFastAPI Health Check -> Nginx Reverse Proxy -> User"
+      },
+      "terraform": {
+        "intro": "Each of the four repositories contains clean deployment scripts, Dockerfiles, and environment configuration.",
+        "folderTree": "axion-nextops-system/\n├── Axion-Telemetry/ (Modular Terraform Preprod & Prod)\n├── nextops-database/\n│   ├── 01-extensions.sql\n│   ├── 02-telemetry.sql\n│   ├── migrate.py\n│   ├── deploy.sh\n│   └── rollback.sql\n├── nextops-ingestion-service/\n│   ├── main.py, config.py, database.py, models.py\n│   ├── Dockerfile & requirements.txt\n│   └── .github/ & deployment/\n└── nextops-dashboard/\n    ├── src/ & vite.config.ts\n    ├── nginx.conf & Dockerfile\n    └── .github/ & deployment/",
+        "fileTable": [
+          ["migrate.py", "Executes ordered SQL schema migrations against PostgreSQL"],
+          ["rollback.sql", "Reverts schema changes if a deployment needs rollback"],
+          ["main.py / models.py", "FastAPI routes and data schema validation"],
+          ["nginx.conf", "Configures static serving and reverse proxy routing"]
+        ],
+        "executionAscii": "terraform apply -> python migrate.py -> docker build FastAPI -> docker build Dashboard -> Verify /health",
+        "commands": [
+          { "cmd": "terraform apply -var-file=\"preprod.tfvars\"", "desc": "Provisions Azure compute and PostgreSQL server." },
+          { "cmd": "python migrate.py", "desc": "Runs SQL migrations (`01-extensions.sql`, `02-telemetry.sql`)." },
+          { "cmd": "docker compose up -d --build", "desc": "Builds and launches FastAPI + Dashboard containers." }
+        ],
+        "moduleSnippetTitle": "Coordinated CI/CD Job Dependency",
+        "moduleSnippet": "jobs:\n  provision-infra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: terraform apply -var-file=\"envs/${{ inputs.env }}.tfvars\" -auto-approve\n  migrate-and-deploy:\n    needs: provision-infra\n    steps:\n      - run: python migrate.py\n      - run: docker compose up -d --build",
+        "moduleBenefits": [
+          "Single-command environment bring-up across 4 independent repos.",
+          "Eliminates manual SQL execution mistakes.",
+          "Provides a clean foundation for AIOps/MCP telemetry querying."
+        ]
+      },
+      "remoteBackend": {
+        "title": "State & Database Persistence Strategy",
+        "summary": "Terraform state is isolated per environment (`preprod.tfstate` vs `prod.tfstate`), while PostgreSQL data persists independently on managed Azure storage.",
+        "flowAscii": "GitHub Actions Runner -> Remote State (preprod/prod) -> Azure PostgreSQL Flexible Server",
+        "benefits": [
+          "Application container restarts never wipe database telemetry.",
+          "Preprod testing never touches Production state or data."
+        ],
+        "warning": "Always test `migrate.py` and `rollback.sql` in Preprod before approving Production migrations."
+      },
+      "cicd": {
+        "title": "GitHub Actions One-Click CD Pipeline",
+        "summary": "Workflow dispatch accepts target environment (`preprod` / `prod`) and chains Terraform, DB migrations, and container rollouts.",
+        "flowAscii": "Trigger (env=preprod|prod) -> Terraform -> DB Migrate -> FastAPI -> Nginx -> Health OK",
+        "stages": [
+          ["Infra Provision", "Applies Terraform for target environment"],
+          ["DB Migration", "Executes `migrate.py` SQL changes"],
+          ["API Rollout", "Deploys `nextops-ingestion-service` container"],
+          ["UI Rollout", "Deploys `nextops-dashboard` Nginx container"]
+        ],
+        "authNote": "Sensitive database connection strings and Azure credentials are injected strictly via GitHub Environment Secrets."
+      }
+    },
+    "snippetTitle": ".github/workflows/one-click-cd.yml",
+    "snippetLang": "yaml",
+    "snippet": "jobs:\n  provision-infra:\n    runs-on: ubuntu-latest\n    steps:\n      - run: terraform apply -var-file=\"envs/${{ inputs.env }}.tfvars\" -auto-approve\n  migrate-and-deploy:\n    needs: provision-infra\n    steps:\n      - run: python migrate.py\n      - run: docker compose up -d --build",
+    "githubUrl": "https://github.com/amolkhilari1231-sys/Axion-Telemetry"
+  },
+  {
+    "id": "terraform-devsecops-cicd-pipeline",
+    "status": "Completed",
+    "domain": "Terraform & IaC",
+    "track": "Personal Project / Lab",
+    "tag": "TERRAFORM IAC · TFLINT · TFSEC · CI/CD",
+    "title": "Terraform IaC & Automated CI/CD Workflow",
+    "summary": "End-to-end Infrastructure as Code governance where every Azure change is formatted, linted, security-scanned, previewed on Pull Requests, approved, and applied.",
+    "clientBenefits": [
+      "Look before you leap: see exact `terraform plan` diffs before changing Azure",
+      "Automated TFLint, tfsec, Trivy & TruffleHog block mistakes early",
+      "Manual Approval Gate protects Production from accidental changes"
+    ],
+    "stack": [
+      "Terraform",
+      "GitHub Actions",
+      "Azure DevOps",
+      "TFLint",
+      "tfsec",
+      "Trivy",
+      "TruffleHog",
+      "Super-Linter",
+      "Terratest"
+    ],
+    "diagramType": "pipeline",
+    "diagramImage": "/diagrams/arch-terraform-iac-workflow.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Creating cloud resources manually in the Azure Portal leaves no version history, causes configuration drift between environments, and risks accidental outages. This project establishes a disciplined Terraform IaC + CI/CD workflow across Dev, QA, Preprod, and Production.",
+        "exampleTitle": "Simple Real-World Example: Safely Adding a Backend Subnet",
+        "examplePoints": [
+          "An engineer updates `terraform.tfvars` on a feature branch and opens a Pull Request.",
+          "CI automatically runs `terraform fmt`, `validate`, `TFLint`, `tfsec`, and attaches the `terraform plan` output.",
+          "A reviewer verifies `+1 to add, 0 to destroy` and approves before `terraform apply` provisions the subnet in Azure."
+        ]
+      },
+      "architectureModel": {
+        "title": "Shift-Left IaC Delivery Model",
+        "intro": "Every infrastructure change flows through three gated stages:",
+        "tiers": [
+          {
+            "name": "Stage 1 — Local Authoring & Git PR",
+            "description": "Write modular HCL (`modules/`, `main.tf`, `variables.tf`) and push a feature branch.",
+            "examples": "Git branching: feature/* -> preprod -> main"
+          },
+          {
+            "name": "Stage 2 — Automated CI Validation & Security",
+            "description": "Verify formatting, Azure provider rules, security posture, and secret hygiene automatically.",
+            "examples": "fmt, validate, TFLint, tfsec, TruffleHog, Super-Linter"
+          },
+          {
+            "name": "Stage 3 — Approval Gate & Apply (CD)",
+            "description": "Human review of `terraform plan` followed by automated idempotent `terraform apply`.",
+            "examples": "GitHub Actions / Azure DevOps Environments + Terratest"
+          }
+        ],
+        "requestFlowAscii": "Developer Workstation\n   |\n   v\nGit Repository (modules/, main.tf, terraform.tfvars)\n   |\n   v\nPull Request -> fmt -> validate -> TFLint -> tfsec -> terraform plan\n   |\n   v\nManual Approval Gate -> terraform apply -> Azure Resources",
+        "importantNote": "Important Rule: Never allow direct commits or unreviewed applies to `main` / Production; every change must show a clean `terraform plan` first."
+      },
+      "coreConcept": {
+        "title": "Root vs. Child Modules & Environment Promotion",
+        "summary": "Reusable child modules live under `modules/`, while environment root compositions (`dev`, `qa`, `preprod`, `prod`) pass different `.tfvars` inputs.",
+        "columns": [
+          {
+            "name": "Preprod Environment",
+            "points": [
+              "Auto-deploys after PR checks pass",
+              "Uses smaller cost-effective SKUs via `preprod.tfvars`",
+              "Runs Go Terratest integration assertions"
+            ]
+          },
+          {
+            "name": "Production Environment",
+            "points": [
+              "Requires explicit Manual Approval Gate",
+              "Uses production sizing & HA settings via `prod.tfvars`",
+              "Isolated state file (`prod.tfstate`) with Blob Versioning"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: Like a blueprint factory—you test the exact blueprint on a prototype model (Preprod) and get sign-off before building the real structure (Production)."
+      },
+      "completeArchitecture": {
+        "ascii": "Workstation -> Git Push -> Pull Request\n                            |\n      +---------------------+---------------------+\n      |                     |                     |\n      v                     v                     v\nterraform fmt/validate    TFLint & tfsec     TruffleHog & Super-Linter\n      |                     |                     |\n      +---------------------+---------------------+\n                            |\n                            v\n                     terraform plan\n                            |\n                            v\n                  [ Manual Approval Gate ]\n                            |\n                            v\n                     terraform apply\n                            |\n      +---------------------+---------------------+\n      |                     |                     |\n      v                     v                     v\nResource Groups      3-Tier VNet + NSGs     Storage, Key Vault, Bastion, Monitor",
+        "disclaimer": "Automated checks run on every Pull Request; apply stages require valid environment credentials and approval."
+      },
+      "resourceGroups": {
+        "title": "Terraform Repository File Responsibilities",
+        "columns": ["File / Folder", "Purpose"],
+        "rows": [
+          ["main.tf", "Composes child modules into complete infrastructure"],
+          ["variables.tf", "Defines input variable types, defaults, and validations"],
+          ["terraform.tfvars", "Stores environment values (Dev, QA, Preprod, Prod)"],
+          ["outputs.tf", "Exposes created resource IDs, names, and endpoints"],
+          ["backend.tf", "Configures remote Azure Storage state + locking"],
+          ["modules/", "Reusable building blocks (RG, VNet, NSG, Key Vault, VM)"]
+        ],
+        "clarification": "Pinning provider versions in `.terraform.lock.hcl` guarantees identical Terraform behavior on developer laptops and CI runners."
+      },
+      "networkTables": [
+        {
+          "title": "CI/CD Validation & Security Tool Matrix",
+          "columns": ["Tool", "What It Checks", "When It Runs"],
+          "rows": [
+            ["terraform fmt / validate", "Formatting & HCL syntax validity", "Every Push & PR"],
+            ["TFLint", "Azure-specific SKUs, regions & naming rules", "Every Push & PR"],
+            ["tfsec / Trivy", "Security misconfigurations (open NSGs, TLS, public blobs)", "Every Push & PR"],
+            ["TruffleHog", "Accidental API keys, tokens, or secrets in commits", "Every Push & PR"],
+            ["Super-Linter", "YAML, JSON, HCL, Shell & Markdown style quality", "Pull Requests"],
+            ["Terratest (Go)", "Applies module in sandbox & verifies live Azure outputs", "Module Releases"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "TFLint", "role": "Catches Azure provider mistakes that basic `terraform validate` misses." },
+        { "name": "tfsec & Trivy", "role": "Blocks insecure network, storage, or encryption settings before provisioning." },
+        { "name": "TruffleHog", "role": "Prevents credentials from entering repository commit history." },
+        { "name": "Terratest", "role": "Automates real `init -> apply -> assert -> destroy` testing in Go." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Code & PR Hygiene",
+            "rules": [
+              "Branch protection requires passing CI checks and peer review.",
+              "TruffleHog scans full git history (`fetch-depth: 0`) for leaked secrets."
+            ]
+          },
+          {
+            "tier": "State & Credential Protection",
+            "rules": [
+              "Azure OIDC / Managed Identity removes long-lived static keys from CI.",
+              "Remote state locked and versioned in dedicated Azure Storage."
+            ]
+          }
+        ],
+        "flowAscii": "PR Opened -> Secret Scan (TruffleHog) -> Security Scan (tfsec/Trivy) -> Plan Review -> OIDC Auth -> Apply"
+      },
+      "terraform": {
+        "intro": "Built across `Terraform-Modules` and `NextOps-Infra` supporting Dev, QA, Preprod, and Prod.",
+        "folderTree": "terraform-modules/\n├── modules/\n│   ├── resource-group/\n│   ├── vnet/\n│   ├── nsg/\n│   └── key-vault/\n├── environments/\n│   ├── dev/\n│   ├── preprod/\n│   └── prod/\n├── .tflint.hcl\n└── .github/workflows/terraform-cicd.yml",
+        "fileTable": [
+          [".tflint.hcl", "Enables `tflint-ruleset-azurerm` plugin checks"],
+          [".trivyignore", "Documents approved, mitigated exceptions only"],
+          ["environments/preprod/", "Calls shared modules with `preprod.tfvars`"]
+        ],
+        "executionAscii": "terraform fmt -check -> terraform validate -> tflint -> tfsec -> terraform plan -> approve -> terraform apply",
+        "commands": [
+          { "cmd": "terraform fmt -check -recursive", "desc": "Verifies consistent HCL formatting across all modules." },
+          { "cmd": "tflint --init && tflint --recursive", "desc": "Runs Azure provider ruleset checks." },
+          { "cmd": "tfsec . --minimum-severity HIGH", "desc": "Fails build if HIGH or CRITICAL security flaws exist." }
+        ],
+        "moduleSnippetTitle": "Reusing VNet Module with Environment Inputs",
+        "moduleSnippet": "module \"network\" {\n  source        = \"../../modules/vnet\"\n  vnet_name     = \"vnet-${var.environment}\"\n  address_space = var.vnet_cidr\n  location      = var.location\n}",
+        "moduleBenefits": [
+          "One fix in `modules/` updates every environment cleanly.",
+          "Standardized naming, tags, and security rules across all projects."
+        ]
+      },
+      "remoteBackend": {
+        "title": "Remote State & Locking Strategy",
+        "summary": "Each environment writes to its own key inside Azure Blob Storage (`dev.tfstate`, `preprod.tfstate`, `prod.tfstate`) with Blob Versioning enabled.",
+        "flowAscii": "CI Runner -> Azure Storage Container -> dev.tfstate / preprod.tfstate / prod.tfstate",
+        "benefits": [
+          "Blob leases prevent two pipelines from modifying the same environment simultaneously.",
+          "Blob Versioning lets you recover prior state snapshots safely."
+        ],
+        "warning": "Always keep `prod.tfstate` in a restricted Storage Account separate from developer sandboxes."
+      },
+      "cicd": {
+        "title": "Multi-Stage CI/CD Automation",
+        "summary": "Portable YAML pipeline workflows built for both GitHub Actions and Azure DevOps.",
+        "flowAscii": "PR -> Lint & Scan -> Plan Comment -> Merge to Preprod -> Auto Apply -> Approval -> Prod Apply",
+        "stages": [
+          ["PR Checks", "fmt, validate, TFLint, tfsec, TruffleHog, Super-Linter"],
+          ["Plan Preview", "Posts exact resource diff onto PR"],
+          ["Preprod Deploy", "Applies `preprod.tfvars` automatically"],
+          ["Prod Gate & Deploy", "Waits for reviewer approval, then applies `prod.tfvars`"]
+        ],
+        "authNote": "Environments enforce separate approval rules and OIDC/Service Connection permissions."
+      }
+    },
+    "snippetTitle": ".github/workflows/terraform-cicd.yml",
+    "snippetLang": "yaml",
+    "snippet": "jobs:\n  validate-and-scan:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: terraform fmt -check -recursive && terraform validate\n      - run: tflint --recursive\n      - uses: aquasecurity/tfsec-action@v1.0.3",
+    "githubUrl": "https://github.com/amolkhilari1231-sys/Terraform-Modules"
+  },
+  {
+    "id": "azure-devsecops-security-reference",
+    "status": "Completed",
+    "domain": "Governance & Backup",
+    "track": "Hands-On Lab & Reference Design",
+    "tag": "ENTRA ID · GITHUB SECURITY · KEY VAULT · AZURE POLICY",
+    "title": "Azure DevSecOps Security & Key Vault Flow",
+    "summary": "Defense-in-depth DevSecOps architecture connecting Microsoft Entra ID MFA, GitHub Advanced Security, Azure Pipelines, ACR, Key Vault, Azure Policy, and Azure Monitor.",
+    "clientBenefits": [
+      "Zero passwords stored in source code (all isolated in Azure Key Vault)",
+      "Catches leaked secrets and vulnerable packages on GitHub before deployment",
+      "Azure Policy enforces compliance rules automatically at deployment time"
+    ],
+    "stack": [
+      "Microsoft Entra ID",
+      "GitHub Advanced Security",
+      "Azure Pipelines",
+      "Azure Container Registry",
+      "Terraform",
+      "Azure Key Vault",
+      "Azure Policy",
+      "Azure Monitor"
+    ],
+    "diagramType": "devsecops-ref",
+    "diagramImage": "/diagrams/arch-azure-devsecops-flow.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Security cannot be an afterthought added right before launch. This reference design (combining `DevSecOpsGuideline` and `KeyVaultPractices`) embeds security checks from developer authentication all the way to runtime monitoring.",
+        "exampleTitle": "Simple Real-World Example: Eliminating Hardcoded Secrets",
+        "examplePoints": [
+          "A developer logs in with Microsoft Entra ID + MFA and commits code to GitHub.",
+          "GitHub Advanced Security / TruffleHog scans for accidental secrets and vulnerable dependencies.",
+          "At runtime, apps retrieve database credentials from Azure Key Vault using Managed Identity—zero `.env` passwords in Git."
+        ]
+      },
+      "architectureModel": {
+        "title": "Defense-in-Depth DevSecOps Layers",
+        "intro": "Security controls operate across three continuous layers:",
+        "tiers": [
+          {
+            "name": "Layer 1 — Identity & Source Code",
+            "description": "Entra ID MFA + GitHub secret/code/dependency scanning before builds.",
+            "examples": "Entra ID MFA, GitHub Advanced Security, OWASP"
+          },
+          {
+            "name": "Layer 2 — Registry & Secrets",
+            "description": "Private ACR container scanning + Azure Key Vault secret isolation.",
+            "examples": "Azure Container Registry, Azure Key Vault (RBAC)"
+          },
+          {
+            "name": "Layer 3 — Cloud Governance & Runtime",
+            "description": "Azure Policy compliance enforcement + Application Gateway + Azure Monitor.",
+            "examples": "Azure Policy, Application Gateway, Azure Monitor"
+          }
+        ],
+        "requestFlowAscii": "Developer (Entra ID MFA)\n   |\n   v\nGitHub (Advanced Security & OSS Scans)\n   |\n   v\nAzure Pipelines -> ACR (Image Scan) -> Key Vault & Azure Policy -> AKS / App -> Azure Monitor",
+        "importantNote": "Important Principle: Detect security flaws by design or dependency vulnerability as early as possible (Shift-Left Security)."
+      },
+      "coreConcept": {
+        "title": "Shift-Left vs. Runtime Security",
+        "summary": "Combining early PR/build checks with strict Azure runtime policies creates multiple independent safety nets.",
+        "columns": [
+          {
+            "name": "Shift-Left (Before Deployment)",
+            "points": [
+              "Prevent leaked API keys in Git commits",
+              "Block vulnerable OSS dependencies early",
+              "Scan container images inside ACR"
+            ]
+          },
+          {
+            "name": "Runtime (In Azure)",
+            "points": [
+              "Enforce TLS, tags & regions via Azure Policy",
+              "Keep secrets & certificates in Key Vault",
+              "Monitor anomalies via Azure Monitor"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: Airport security checks luggage before boarding (Shift-Left) while air-traffic radar watches the flight continuously (Runtime Monitoring)."
+      },
+      "completeArchitecture": {
+        "ascii": "[1] Entra ID MFA -> [2] Developer -> [3] GitHub Security Scans\n                                         |\n[4] Azure Pipelines -> [5] ACR (Push) -> [6] Container Scan\n         |                                |\n[7] Terraform Infra               [8] Deploy Workload\n                                         |\n[9] Azure Policy + [10] Key Vault + [12] Azure Monitor\n                                         |\n[11] End User -> Entra B2C / Application Gateway",
+        "disclaimer": "Reference security architecture integrating identity, code scanning, container registry, secret vault, and cloud governance."
+      },
+      "resourceGroups": {
+        "title": "13-Step Azure DevSecOps Control Map",
+        "columns": ["Steps", "Security Control"],
+        "rows": [
+          ["1–2", "Developer signs in via Microsoft Entra ID MFA and pushes feature code"],
+          ["3–4", "GitHub Advanced Security scans code & OSS libs before Azure Pipelines"],
+          ["5–6", "Docker image pushed to private ACR and scanned for CVEs"],
+          ["7–8", "Terraform provisions infrastructure; pipeline deploys container release"],
+          ["9–10", "Azure Policy enforces guardrails; Azure Key Vault supplies secrets"],
+          ["11–13", "End users hit App Gateway; Azure Monitor & security telemetry track runtime"]
+        ],
+        "clarification": "Keeping Key Vault RBAC enabled with soft-delete and purge protection prevents accidental or malicious secret loss."
+      },
+      "networkTables": [
+        {
+          "title": "Key Vault & Secret Best Practices",
+          "columns": ["Practice", "Why It Matters"],
+          "rows": [
+            ["RBAC Authorization", "Grants least-privilege access per identity instead of broad vault policies"],
+            ["Managed Identity", "Lets VMs/Apps authenticate to Key Vault without storing client secrets"],
+            ["Soft Delete & Purge Protection", "Protects secrets/keys from permanent accidental deletion"],
+            ["Private Endpoint (where used)", "Keeps Key Vault traffic off the public internet"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Microsoft Entra ID", "role": "Enforces MFA and role-based identity verification for engineers and users." },
+        { "name": "GitHub Advanced Security / TruffleHog", "role": "Detects leaked tokens, insecure patterns, and vulnerable packages in PRs." },
+        { "name": "Azure Key Vault", "role": "Central encrypted vault for database strings, API keys, and certificates." },
+        { "name": "Azure Policy", "role": "Audits and blocks non-compliant Azure resource deployments automatically." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Repository & Pipeline",
+            "rules": [
+              "Block commits containing high-entropy secrets or API tokens.",
+              "Fail builds on HIGH/CRITICAL container vulnerabilities."
+            ]
+          },
+          {
+            "tier": "Cloud Governance",
+            "rules": [
+              "Require HTTPS/TLS 1.2+ on storage and web endpoints.",
+              "Audit all Key Vault access events in Azure Monitor."
+            ]
+          }
+        ],
+        "flowAscii": "Commit -> Secret Scan -> Image Scan -> Key Vault RBAC -> Azure Policy -> Monitor Logs"
+      },
+      "terraform": {
+        "intro": "Provisioning Key Vault and policy baselines via Terraform guarantees consistent security settings across every environment.",
+        "folderTree": "devsecops-security/\n├── DevSecOpsGuideline/ (OWASP shift-left guidelines)\n├── KeyVaultPractices/ (Key Vault RBAC & secret rotation patterns)\n└── terraform/\n    ├── keyvault.tf\n    ├── policy.tf\n    └── diagnostics.tf",
+        "fileTable": [
+          ["keyvault.tf", "Provisions Key Vault with RBAC & purge protection"],
+          ["policy.tf", "Assigns Azure security baseline policies"],
+          ["diagnostics.tf", "Streams Key Vault & NSG logs to Log Analytics"]
+        ],
+        "executionAscii": "tflint -> tfsec -> trufflehog -> terraform plan -> terraform apply",
+        "commands": [
+          { "cmd": "trufflehog git file://. --only-verified", "desc": "Scans commit history for leaked credentials." },
+          { "cmd": "tfsec .", "desc": "Checks Key Vault and network HCL for security gaps." }
+        ],
+        "moduleSnippetTitle": "Key Vault RBAC + Purge Protection in Terraform",
+        "moduleSnippet": "resource \"azurerm_key_vault\" \"core\" {\n  name                       = \"kv-cloudops-${var.env}\"\n  location                   = var.location\n  resource_group_name        = var.rg_name\n  tenant_id                  = data.azurerm_client_config.current.tenant_id\n  sku_name                   = \"standard\"\n  rbac_authorization_enabled = true\n  purge_protection_enabled   = true\n}",
+        "moduleBenefits": [
+          "Zero plaintext secrets in Git or application config files.",
+          "Automated audit trail of every secret read/write event."
+        ]
+      },
+      "remoteBackend": {
+        "title": "Securing CI/CD & State Access",
+        "summary": "All pipeline secrets and backend storage keys use least-privilege scoped access rather than subscription-wide Owner keys.",
+        "flowAscii": "Managed Identity / OIDC -> Scoped RBAC -> Key Vault & State Storage",
+        "benefits": [
+          "Eliminates manual secret rotation headaches in CI.",
+          "Prevents lateral privilege escalation if a single repo is compromised."
+        ],
+        "warning": "Never echo Key Vault secrets or connection strings in CI/CD console logs."
+      },
+      "cicd": {
+        "title": "Security-Gated Pipeline Flow",
+        "summary": "Every commit passes automated secret, code, and container checks before touching Azure.",
+        "flowAscii": "Push -> Secret Scan -> Code/IaC Scan -> Build & ACR Scan -> Key Vault Deploy",
+        "stages": [
+          ["Secret Gate", "TruffleHog / GitHub Secret Scanning"],
+          ["Code & IaC Gate", "SonarQube, TFLint, tfsec"],
+          ["Container Gate", "Trivy image scan in ACR"],
+          ["Deploy & Audit", "Key Vault injection + Azure Monitor"]
+        ],
+        "authNote": "Workload Identity Federation (OIDC) is preferred over static service principal secrets."
+      }
+    },
+    "snippetTitle": "keyvault-access.tf",
+    "snippetLang": "hcl",
+    "snippet": "resource \"azurerm_key_vault\" \"core\" {\n  name                       = \"kv-cloudops-${var.env}\"\n  location                   = var.location\n  resource_group_name        = var.rg_name\n  tenant_id                  = data.azurerm_client_config.current.tenant_id\n  sku_name                   = \"standard\"\n  rbac_authorization_enabled = true\n}",
+    "githubUrl": "https://github.com/amolkhilari1231-sys/DevSecOpsGuideline"
+  },
+  {
+    "id": "docker-nginx-azure-linux-vm",
+    "status": "Completed",
+    "domain": "Containers & Platform",
+    "track": "Personal Project / Lab",
+    "tag": "DOCKER · NGINX · AZURE LINUX VM",
+    "title": "Docker & Nginx App Deployment on Azure VM",
+    "summary": "Multi-stage Docker containerization tested locally in Docker Desktop and deployed cleanly on Azure Ubuntu Linux VMs with Nginx and scoped NSG rules.",
+    "clientBenefits": [
+      "Eliminates laptop-vs-server environment mismatches",
+      "Fast multi-stage Nginx serving with gzip and clean SPA routing",
+      "Auto-restarts automatically after VM reboots"
+    ],
+    "stack": [
+      "Docker Desktop",
+      "Dockerfile",
+      "Nginx",
+      "Azure Linux VM",
+      "Azure NSG"
+    ],
+    "diagramType": "docker-vm",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Deploying web applications directly onto Linux VMs often breaks when Node versions, Nginx configs, or local OS libraries differ from the developer's laptop. Containerizing the build and Nginx runtime inside Docker solves this completely.",
+        "exampleTitle": "Simple Real-World Example: Hosting React Apps (`Streamflix`, `nextops-dashboard`, `CloudOpsPro`)",
+        "examplePoints": [
+          "Multi-stage `Dockerfile` builds the React + Vite app inside `node:22-alpine`.",
+          "Compiled static files are copied into `nginx:latest` with custom `nginx.conf`.",
+          "Container is verified locally on Docker Desktop and deployed identically onto an Azure Ubuntu Linux VM."
+        ]
+      },
+      "architectureModel": {
+        "title": "Multi-Stage Container Architecture",
+        "intro": "Splitting build and runtime stages keeps the final production image lean and fast:",
+        "tiers": [
+          {
+            "name": "Build Stage (`node:22-alpine`)",
+            "description": "Installs clean Linux dependencies and runs `npm run build`.",
+            "examples": "package.json, .dockerignore, vite build -> /app/dist"
+          },
+          {
+            "name": "Runtime Stage (`nginx:latest`)",
+            "description": "Copies only `/app/dist` and `nginx.conf`; strips Node & build tools.",
+            "examples": "Port 80, gzip compression, SPA try_files"
+          },
+          {
+            "name": "Azure Linux VM + NSG",
+            "description": "Runs Docker Engine with `--restart unless-stopped` behind Azure NSG rules.",
+            "examples": "TCP 80/443 allowed; SSH restricted"
+          }
+        ],
+        "requestFlowAscii": "User Browser\n   |\n   v\nAzure NSG (Allow Port 80/443)\n   |\n   v\nAzure Ubuntu Linux VM (Docker Engine)\n   |\n   v\nNginx Container (-p 8085:80) -> /usr/share/nginx/html -> Response",
+        "importantNote": "Important Fix on Windows Hosts: Always include `.dockerignore` excluding `node_modules` and `dist` so Windows binaries don't overwrite Linux Alpine Rollup modules during `COPY . .`."
+      },
+      "coreConcept": {
+        "title": "Local Docker Desktop Parity vs. Cloud VM",
+        "summary": "Because the exact same Dockerfile and `nginx.conf` run in both places, testing locally guarantees cloud behavior.",
+        "columns": [
+          {
+            "name": "Local Verification (Docker Desktop)",
+            "points": [
+              "Build image with `docker build`",
+              "Test port mapping (`-p 8085:80`)",
+              "Verify page refresh, images & gzip"
+            ]
+          },
+          {
+            "name": "Azure Linux VM Deployment",
+            "points": [
+              "Run with `--restart unless-stopped`",
+              "Verify Azure NSG permits target HTTP port",
+              "Verify live browser URL & container logs"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: Like shipping goods in a sealed container—whether moved by truck (laptop) or ship (Azure VM), what's inside stays untouched and works identically."
+      },
+      "completeArchitecture": {
+        "ascii": "Developer Code + .dockerignore\n   |\n   v\n[Stage 1: node:22-alpine] npm install -> npm run build -> /app/dist\n   |\n   v\n[Stage 2: nginx:latest] COPY /app/dist + nginx.conf -> EXPOSE 80\n   |\n   v\nDocker Compose (--restart unless-stopped, -p 8085:80)\n   |\n   v\nAzure Linux VM + Azure NSG -> Browser Access (200 OK)",
+        "disclaimer": "Host port mapping (e.g. `8085:80` or `80:80`) adapts cleanly to avoid conflicts with other local services like IIS."
+      },
+      "resourceGroups": {
+        "title": "Container Files & Purpose",
+        "columns": ["File", "Purpose"],
+        "rows": [
+          [".dockerignore", "Excludes `node_modules`, `dist`, `.git`, and `.env` from build context"],
+          ["Dockerfile", "Multi-stage build compiling app and copying output to Nginx"],
+          ["nginx.conf", "Configures gzip compression, asset caching, and SPA `try_files`"],
+          ["docker-compose.yml", "Defines build, container name, port mapping, and restart policy"]
+        ],
+        "clarification": "Using `.dockerignore` reduced build upload size from ~98 MB down to ~120 KB and eliminated cross-OS Rollup crashes."
+      },
+      "networkTables": [
+        {
+          "title": "Port & Firewall Mapping",
+          "columns": ["Layer", "Port", "Action"],
+          "rows": [
+            ["Nginx (inside container)", "80", "Listens and serves `/usr/share/nginx/html`"],
+            ["Docker Port Map", "8085 -> 80 (or 80 -> 80)", "Maps host traffic into container port 80"],
+            ["Azure NSG Inbound", "80 / 443", "Allows web browser traffic cleanly"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Docker Desktop", "role": "Tests container builds, logs, and port mapping locally before cloud deployment." },
+        { "name": "Nginx", "role": "Serves static React assets rapidly with compression and SPA fallback routing." },
+        { "name": "Azure Ubuntu Linux VM", "role": "Runs Docker Engine and keeps containers online with systemd." },
+        { "name": "Azure NSG", "role": "Protects the VM by permitting only required HTTP/HTTPS traffic." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Image Hygiene",
+            "rules": [
+              "Multi-stage build keeps Node compilers out of the final Nginx image.",
+              "Trivy image scan checks OS packages for critical CVEs."
+            ]
+          },
+          {
+            "tier": "Host & Network",
+            "rules": [
+              "No `.env` secrets baked into frontend container images.",
+              "SSH restricted via Bastion or trusted source IP in Azure NSG."
+            ]
+          }
+        ],
+        "flowAscii": "Code -> .dockerignore -> Multi-Stage Build -> Trivy Scan -> Azure VM NSG -> Browser"
+      },
+      "terraform": {
+        "intro": "Clean container workspace files from `Docker-New` and `CloudOpsPro`.",
+        "folderTree": "docker-web-app/\n├── .dockerignore\n├── Dockerfile\n├── nginx.conf\n├── docker-compose.yml\n├── public/\n└── src/",
+        "fileTable": [
+          ["Dockerfile", "2-stage Node 22 Alpine + Nginx build"],
+          ["nginx.conf", "Gzip + 7d asset cache + `try_files $uri /index.html`"],
+          ["docker-compose.yml", "One-command `docker compose up -d --build`"]
+        ],
+        "executionAscii": "docker build -> docker run / compose up -d -> curl http://localhost:8085 -> 200 OK",
+        "commands": [
+          { "cmd": "docker compose up -d --build", "desc": "Builds fresh image and restarts container cleanly." },
+          { "cmd": "docker ps", "desc": "Verifies container status and host-to-container port bindings." },
+          { "cmd": "docker logs cloudopspro-web", "desc": "Inspects live Nginx startup and request logs." }
+        ],
+        "moduleSnippetTitle": "Production nginx.conf SPA Routing",
+        "moduleSnippet": "server {\n  listen 80;\n  root /usr/share/nginx/html;\n  index index.html;\n  gzip on;\n  location / {\n    try_files $uri $uri/ /index.html;\n  }\n}",
+        "moduleBenefits": [
+          "Prevents 404 errors when refreshing nested URLs.",
+          "Faster page loads via gzip compression and asset caching."
+        ]
+      },
+      "remoteBackend": {
+        "title": "Container Registry & Update Flow",
+        "summary": "Tagged images (`v1`, `v2`, `latest`) let you roll forward cleanly or revert to a previous tag in seconds.",
+        "flowAscii": "docker build -t cloudopspro:v2 -> ACR / Docker Host -> docker compose up -d",
+        "benefits": [
+          "Instant rollback by pointing back to previous image tag.",
+          "Zero manual file copying on target Linux VMs."
+        ],
+        "warning": "Always verify `docker ps` and curl health checks after starting or recreating a container."
+      },
+      "cicd": {
+        "title": "Automated Docker Build & Deploy Pipeline",
+        "summary": "CI builds the Dockerfile, scans the image with Trivy, and deploys onto the target host.",
+        "flowAscii": "Git Push -> Docker Build -> Trivy Scan -> Push Image -> VM Restart -> HTTP 200 OK",
+        "stages": [
+          ["Build", "Compiles multi-stage Docker image"],
+          ["Scan", "Runs `trivy image` for HIGH/CRITICAL CVEs"],
+          ["Deploy", "Updates running container cleanly"],
+          ["Verify", "Probes HTTP 200 OK on `/` and static assets"]
+        ],
+        "authNote": "Deployments to cloud VMs should use SSH key auth or OIDC/Bastion—never plaintext passwords."
+      }
+    },
+    "snippetTitle": "Dockerfile",
+    "snippetLang": "dockerfile",
+    "snippet": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package.json ./\nRUN npm install --no-audit --no-fund\nCOPY . .\nRUN npm run build\n\nFROM nginx:latest\nCOPY nginx.conf /etc/nginx/conf.d/default.conf\nCOPY --from=build /app/dist /usr/share/nginx/html\nEXPOSE 80\nCMD [\"nginx\", \"-g\", \"daemon off;\"]",
+    "githubUrl": "https://github.com/amolkhilari1231-sys/Docker-New"
+  },
+  {
+    "id": "k8s-aks-monitoring-study-lab",
+    "status": "Active Study",
+    "domain": "Containers & Platform",
+    "track": "Study & Lab Blueprint",
+    "tag": "AZURE DEVOPS · AKS · TRIVY · HELM · GRAFANA",
+    "title": "End-to-End CI/CD & AKS Container Pipeline",
+    "summary": "Learning & lab blueprint mapping full-lifecycle DevSecOps delivery from Git commit through SonarQube, Snyk/Trivy, ACR, and AKS Helm rollouts with Prometheus & Grafana.",
+    "clientBenefits": [
+      "Zero-downtime rolling updates for containerized microservices",
+      "Automated or manual rollback if health probes fail",
+      "Real-time observability via Azure Monitor, Prometheus & Grafana"
+    ],
+    "stack": [
+      "Azure DevOps",
+      "GitHub",
+      "Docker & ACR",
+      "AKS",
+      "Helm",
+      "SonarQube",
+      "Trivy",
+      "Prometheus & Grafana"
+    ],
+    "diagramType": "aks",
+    "diagramImage": "/diagrams/arch-end-to-end-devops.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "When running microservices at scale on Azure Kubernetes Service (AKS), teams need an automated path from code commit to production rollout—including unit tests, code quality gates, container vulnerability scanning, private registry storage, gated approvals, monitoring, and fast rollback.",
+        "exampleTitle": "Simple Real-World Example: Zero-Downtime Microservice Release (Study Blueprint)",
+        "examplePoints": [
+          "A developer updates a feature and opens a Pull Request in GitHub.",
+          "Azure DevOps builds, tests, runs SonarQube + Snyk/Trivy, and pushes `v1.0` to Azure Container Registry (ACR).",
+          "After passing the Approval Gate, Helm updates Pods on AKS across Dev, Preprod, and Prod with live Prometheus & Grafana monitoring."
+        ]
+      },
+      "architectureModel": {
+        "title": "8-Stage CI/CD & AKS Orchestration Model",
+        "intro": "Explicitly documented as a learning & lab blueprint connecting CI quality gates to Kubernetes runtime:",
+        "tiers": [
+          {
+            "name": "Stages 1–4 — CI, Quality & DevSecOps",
+            "description": "Build code, run unit tests, inspect code quality (SonarQube), and scan CVEs (Snyk/Trivy).",
+            "examples": "Build, Unit Tests, SonarQube, Snyk/Trivy"
+          },
+          {
+            "name": "Stages 5–7 — Package, ACR & Approval",
+            "description": "Tag versioned Docker image, store in private ACR, and pass Approval Gate.",
+            "examples": "Docker, Azure Container Registry, Manual/Auto Gate"
+          },
+          {
+            "name": "Stage 8 — AKS Deployment & Observability",
+            "description": "Deploy with Helm across Dev/Preprod/Prod + monitor via Prometheus & Grafana.",
+            "examples": "AKS Pods, ClusterIP Service, NGINX Ingress, Rollback"
+          }
+        ],
+        "requestFlowAscii": "Developer -> GitHub -> Build & Unit Tests -> SonarQube -> Snyk/Trivy\n   |\n   v\nBuild Docker -> Push ACR -> Approval Gate -> Deploy to AKS (Helm)\n   |\n   v\nNGINX Ingress -> ClusterIP Service -> Pods (v1.0) -> Prometheus & Grafana",
+        "importantNote": "Study Track Note: This architecture is studied and practiced in lab/sandbox setups and is clearly separated from hands-on production VM/Terraform experience."
+      },
+      "coreConcept": {
+        "title": "Kubernetes Primitives & GitOps (Helm / Argo CD)",
+        "summary": "Understanding how Pods, Deployments, Services, Ingress, Helm, and Argo CD fit together inside AKS.",
+        "columns": [
+          {
+            "name": "Kubernetes Core Objects",
+            "points": [
+              "Pod: smallest unit running app containers",
+              "Deployment: manages replicas & rolling updates",
+              "Service (ClusterIP): stable internal endpoint",
+              "Ingress (NGINX): routes external HTTP/HTTPS traffic"
+            ]
+          },
+          {
+            "name": "Helm & Argo CD Concepts",
+            "points": [
+              "Helm parameterizes YAML via `values.yaml`",
+              "Reuses one chart across Dev, Preprod & Prod",
+              "Argo CD syncs cluster state continuously from Git",
+              "Readiness probes trigger rollback on failures"
+            ]
+          }
+        ],
+        "analogy": "Simple Analogy: A Deployment is a team manager ensuring 3 healthy workers (Pods) are always on duty; if one fails, a replacement starts automatically."
+      },
+      "completeArchitecture": {
+        "ascii": "GitHub PR -> Azure DevOps Pipeline:\n  [1] Build -> [2] Unit Tests -> [3] SonarQube -> [4] Snyk/Trivy\n  -> [5] Docker Build -> [6] Push ACR -> [7] Approval Gate -> [8] AKS Helm\n\nAKS Runtime (Dev -> Preprod -> Prod):\n  NGINX Ingress -> ClusterIP Service -> Pod (v1.0) x3\n  Monitoring: Azure Monitor + Prometheus + Grafana\n  Safety: Automated / Manual Rollback on failed health checks",
+        "disclaimer": "Conceptual end-to-end AKS study blueprint; not claimed as production customer experience."
+      },
+      "resourceGroups": {
+        "title": "8-Stage Pipeline Breakdown",
+        "columns": ["Stage", "What Happens"],
+        "rows": [
+          ["1. Build", "Compiles source code and packages artifacts"],
+          ["2. Unit Tests", "Runs automated tests and fails on errors"],
+          ["3. SonarQube", "Inspects code smells, bugs, and quality gate"],
+          ["4. Snyk / Trivy", "Scans dependencies and container layers for CVEs"],
+          ["5–6. Docker & ACR", "Builds tagged image (`v1.0`) and pushes to ACR"],
+          ["7. Approval Gate", "Verifies quality/security pass before release"],
+          ["8. Deploy to AKS", "Helm rolling update across Dev -> Preprod -> Prod"]
+        ],
+        "clarification": "Environments promote sequentially (Dev -> Preprod -> Prod) so issues are caught before reaching end users."
+      },
+      "networkTables": [
+        {
+          "title": "Observability & Rollback Stack",
+          "columns": ["Tool", "Role"],
+          "rows": [
+            ["Azure Monitor", "Collects cluster logs, node metrics, and alerts"],
+            ["Prometheus", "Scrapes container CPU, memory, and app `/metrics`"],
+            ["Grafana", "Visualizes real-time dashboards and SLO trends"],
+            ["Helm Rollback", "Reverts immediately to previous stable revision if probes fail"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Azure Container Registry (ACR)", "role": "Stores versioned, scanned Docker images privately in Azure." },
+        { "name": "Azure Kubernetes Service (AKS)", "role": "Managed Kubernetes control plane scheduling application Pods." },
+        { "name": "Helm", "role": "Packages Kubernetes manifests into reusable environment templates." },
+        { "name": "Prometheus & Grafana", "role": "Tracks cluster/app metrics and visualizes health dashboards." }
+      ],
+      "security": {
+        "layers": [
+          {
+            "tier": "Shift-Left CI Controls",
+            "rules": [
+              "SonarQube quality gate + Snyk/Trivy CVE gate block risky builds.",
+              "OWASP / SCA checks inspect third-party libraries."
+            ]
+          },
+          {
+            "tier": "Runtime Safety",
+            "rules": [
+              "Readiness probes ensure traffic only routes to healthy Pods.",
+              "Automated/manual rollback restores previous stable release quickly."
+            ]
+          }
+        ],
+        "flowAscii": "SonarQube -> Trivy Scan -> ACR Private Pull -> Readiness Probe -> Prometheus Alerts"
+      },
+      "terraform": {
+        "intro": "Sample Helm and Kubernetes study configuration practiced in lab exercises.",
+        "folderTree": "aks-cicd-study/\n├── charts/web-app/\n│   ├── Chart.yaml\n│   ├── values.yaml\n│   └── templates/ (deployment.yaml, service.yaml, ingress.yaml)\n├── azure-pipelines.yml\n└── monitoring/ (prometheus.yml, grafana-dashboard.json)",
+        "fileTable": [
+          ["Chart.yaml", "Defines Helm chart name and version"],
+          ["values.yaml", "Sets replicaCount, image tag, and service port"],
+          ["deployment.yaml", "Declares Pods, probes, and rolling update strategy"]
+        ],
+        "executionAscii": "helm template -> helm upgrade --install --atomic -> kubectl rollout status -> verify Grafana",
+        "commands": [
+          { "cmd": "kubectl get pods,svc,deployments -o wide", "desc": "Lists running Pods, Services, and Deployments." },
+          { "cmd": "helm template my-release ./charts/web-app", "desc": "Previews rendered Kubernetes manifests locally." }
+        ],
+        "moduleSnippetTitle": "Helm values.yaml Configuration",
+        "moduleSnippet": "replicaCount: 3\nimage:\n  repository: cloudopsacr.azurecr.io/app\n  tag: \"v1.0\"\nservice:\n  type: ClusterIP\n  port: 80",
+        "moduleBenefits": [
+          "One Helm chart deploys cleanly across Dev, Preprod, and Prod.",
+          "`--atomic` rolls back automatically if Pods fail readiness checks."
+        ]
+      },
+      "remoteBackend": {
+        "title": "Artifact & Revision History (ACR + Helm)",
+        "summary": "Keeping immutable image tags (`v1.0`, `v1.1`) in ACR paired with Helm release history makes rollbacks deterministic.",
+        "flowAscii": "ACR (v1.0, v1.1) -> Helm Release Revisions (rev 1, rev 2) -> Instant Rollback",
+        "benefits": [
+          "Never lose track of which exact container version is running in Prod.",
+          "One command (`helm rollback`) restores the prior revision."
+        ],
+        "warning": "Avoid using mutable `:latest` container tags in Kubernetes Production manifests."
+      },
+      "cicd": {
+        "title": "Dev -> Preprod -> Prod Promotion",
+        "summary": "Releases progress through lower environments before reaching Production behind approval and health gates.",
+        "flowAscii": "CI Build & Scan -> Dev -> Preprod -> Approval Gate -> Prod -> Monitor",
+        "stages": [
+          ["CI + Security", "Build, Test, SonarQube, Snyk/Trivy"],
+          ["Registry", "Push versioned image to ACR"],
+          ["Approval", "Manual sign-off before Production"],
+          ["CD & Observe", "Helm deploy to AKS + Grafana monitoring"]
+        ],
+        "authNote": "Cluster authentication uses RBAC and Managed Identity (`AcrPull`) rather than shared admin kubeconfigs."
+      }
+    },
+    "snippetTitle": "helm/values.yaml",
+    "snippetLang": "yaml",
+    "snippet": "replicaCount: 3\nimage:\n  repository: cloudopsacr.azurecr.io/app\n  tag: \"v1.0\"\nservice:\n  type: ClusterIP\n  port: 80",
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "terraform-module-architecture",
+    "status": "Completed",
+    "domain": "Terraform & IaC",
+    "track": "Personal Project / Reference Architecture",
+    "tag": "TERRAFORM MODULES · REMOTE STATE · GOVERNANCE",
+    "title": "Terraform Module Architecture (Azure IaC)",
+    "summary": "Reusable, single-responsibility Terraform modules (Networking, Security, Compute, Database, Monitoring, Governance) parameterized via dev/test/prod tfvars and isolated Azure Storage remote state.",
+    "clientBenefits": [
+      "Eliminates duplicate IaC blocks by sharing 6 clean domain modules across Dev, Testing, and Production",
+      "Isolated `.tfvars` + per-environment Azure Blob state prevents cross-environment accidents",
+      "Standardized module outputs wire VNets, Subnets, NSGs, Private Endpoints, and Log Analytics cleanly"
+    ],
+    "stack": [
+      "Terraform",
+      "Azure Storage",
+      "Azure Key Vault",
+      "Azure Policy",
+      "Azure Monitor",
+      "Azure SQL"
+    ],
+    "diagramType": "tf-modules",
+    "diagramImage": "/diagrams/arch-terraform-modules.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "When teams copy-paste VNet, NSG, VM, and SQL code separately for Development, Testing, and Production, small fixes become inconsistent and error-prone. This modular architecture centralizes infrastructure patterns into 6 focused child modules inside a single repository while keeping state isolated per environment.",
+        "exampleTitle": "Simple Real-World Example: Rolling Out Testing & Production Identically",
+        "examplePoints": [
+          "All three environments (`dev.tfvars`, `test.tfvars`, `prod.tfvars`) call the same `modules/networking`, `modules/security`, and `modules/database` modules.",
+          "State is stored in separate Azure Storage blobs with State Locking and Versioning enabled.",
+          "Shared outputs (`vnet_id`, `subnet_ids`, `nsg_ids`, `private_endpoints`, `log_analytics_id`) connect layers without hardcoding IDs."
+        ]
+      },
+      "architectureModel": {
+        "title": "Layered Module & Shared Outputs Model",
+        "layers": [
+          {
+            "name": "Environments Layer",
+            "layer": "dev.tfvars / test.tfvars / prod.tfvars",
+            "description": "Supplies environment sizing, CIDR blocks, and tags while writing to separate remote state keys.",
+            "example": "Isolated Azure Storage remote state per environment"
+          },
+          {
+            "name": "6 Reusable Modules",
+            "layer": "Single-Responsibility Blocks",
+            "description": "Networking, Security, Compute, Database, Monitoring, and Governance modules tested independently.",
+            "example": "`modules/networking`, `modules/security`, `modules/database`"
+          },
+          {
+            "name": "Shared Outputs & Azure",
+            "layer": "Cross-Module Wiring",
+            "description": "Exports clean IDs (`vnet_id`, `subnet_ids`, `log_analytics_id`) to wire downstream Azure resources consistently.",
+            "example": "VNet, NSGs, VMs, Azure SQL, Key Vault, Monitor"
+          }
+        ],
+        "flow": "Environment .tfvars -> 6 Reusable Terraform Modules -> Shared Outputs -> Provisioned Azure Resources",
+        "securityNote": "No secrets or connection strings live inside `.tfvars`; Database credentials and keys stay inside Azure Key Vault with Managed Identity."
+      },
+      "hubSpoke": {
+        "title": "6 Module Domains Explained",
+        "concept": "Each infrastructure concern lives in its own module so network changes do not break database or governance definitions.",
+        "hubTitle": "Core Infra & Security Modules",
+        "hubPoints": [
+          "`modules/networking` — VNet, Subnets, NSG, Route Table, NAT Gateway",
+          "`modules/security` — NSG Rules, Key Vault, DDoS, Security Baseline",
+          "`modules/governance` — Azure Policy, Role Assignments, Tags, Locks"
+        ],
+        "spokeTitle": "Workload & Data Modules",
+        "spokePoints": [
+          "`modules/compute` — VMs, VMSS, Availability Set, Managed Identity",
+          "`modules/database` — Azure SQL, Private Endpoint, Firewall Rules",
+          "`modules/monitoring` — Log Analytics, Diagnostics, Alert Rules"
+        ],
+        "analogy": "Simple way to see it: Think of Lego bricks. Instead of molding a whole house from scratch for Dev, Test, and Prod, you reuse certified wall, wiring, and vault bricks."
+      },
+      "resourceGroups": {
+        "title": "Module Design Principles",
+        "concept": "Every module follows 6 strict engineering standards for readability and team scalability.",
+        "table": [
+          ["Single Responsibility", "One module owns one domain (network, compute, DB, governance)"],
+          ["Environment Agnostic", "Same module works for Dev, Testing, and Prod via input variables"],
+          ["Consistent Naming", "Predictable resource prefixes like `dev-`, `test-`, `prod-`"],
+          ["Standardized Outputs", "Clean `vnet_id`, `subnet_ids`, `nsg_ids`, `private_endpoints` contracts"]
+        ],
+        "distinctionNote": "Modules are reusable templates stored in one repository; `.tfvars` files define what each environment passes in."
+      },
+      "tables": [
+        {
+          "title": "Shared Module Outputs Contract",
+          "headers": ["Output Name", "Produced By", "Consumed By"],
+          "rows": [
+            ["vnet_id / subnet_ids", "modules/networking", "Compute, Database, Private Endpoints"],
+            ["nsg_ids", "modules/networking", "Security Baseline & Subnets"],
+            ["private_endpoints", "modules/database", "Private App Connectivity & DNS"],
+            ["log_analytics_id", "modules/monitoring", "All Diagnostic Settings & Alerts"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        {
+          "name": "Terraform Modules",
+          "role": "Packages VNet, Security, Compute, Database, Monitoring, and Governance into reusable building blocks."
+        },
+        {
+          "name": "Azure Storage Remote Backend",
+          "role": "Stores environment state securely with Blob Versioning and State Locking enabled."
+        },
+        {
+          "name": "Azure Key Vault & Policy",
+          "role": "Enforces security baselines, secret protection, tagging rules, and resource locks automatically."
+        },
+        {
+          "name": "Log Analytics & Azure Monitor",
+          "role": "Collects diagnostics and alerts consistently across all provisioned resources."
+        }
+      ],
+      "securityDesign": {
+        "frontend": "NSG and DDoS/Security Baselines applied uniformly via `modules/security`.",
+        "backend": "Compute instances receive least-privilege Managed Identities via `modules/compute`.",
+        "database": "Azure SQL deployed with Private Endpoint & strict firewall rules via `modules/database`.",
+        "flow": "Governance Locks -> Security Module -> Private Endpoints -> Centralized Monitoring"
+      },
+      "terraform": {
+        "folderTree": "terraform/\n├── environments/\n│   ├── dev/dev.tfvars\n│   ├── test/test.tfvars\n│   └── prod/prod.tfvars\n└── modules/\n    ├── networking/\n    ├── security/\n    ├── compute/\n    ├── database/\n    ├── monitoring/\n    └── governance/",
+        "commands": [
+          { "cmd": "terraform init", "desc": "Connects to environment-specific Azure Storage remote backend" },
+          { "cmd": "terraform validate", "desc": "Verifies syntax and shared output bindings across modules" },
+          { "cmd": "terraform plan -var-file=prod.tfvars", "desc": "Previews exact Azure changes using Production variables" },
+          { "cmd": "terraform apply -var-file=prod.tfvars", "desc": "Applies verified module changes safely with state lock" }
+        ],
+        "moduleBenefits": [
+          "Single repository with clean module separation and fast onboarding",
+          "State Locking + Blob Versioning protect shared team workflows",
+          "Consistent Azure governance, tagging, and diagnostics everywhere"
+        ]
+      },
+      "backend": {
+        "title": "State Management (Azure Storage)",
+        "description": "Each environment (`Development`, `Testing`, `Production`) stores its state in an isolated Azure Storage Account container with locking and versioning.",
+        "flow": "dev.tfvars / test.tfvars / prod.tfvars -> Remote State Blob -> Lease State Lock -> Safe Apply",
+        "benefits": [
+          "Prevents two engineers from applying conflicting changes at the same time.",
+          "Blob Versioning allows restoring prior state snapshots if needed."
+        ],
+        "warning": "Never share one state file across Dev and Prod—always isolate backend keys per environment."
+      },
+      "cicd": {
+        "title": "Environment Promotion via tfvars",
+        "summary": "Changes are validated in Development, verified in Testing, and promoted to Production using identical module versions.",
+        "flowAscii": "Module Update -> Dev (dev.tfvars) -> Test (test.tfvars) -> Approval -> Prod (prod.tfvars)",
+        "stages": [
+          ["Dev", "Fast validation of module updates with `dev.tfvars`"],
+          ["Test", "Integration check with shared outputs & diagnostics"],
+          ["Prod", "Approval-gated apply using locked state & `prod.tfvars`"]
+        ],
+        "authNote": "Pipelines authenticate via Workload Identity / Managed Identity—no static Azure client secrets in `.tfvars`."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "github-actions-cicd-pipeline",
+    "status": "Completed",
+    "domain": "CI/CD & GitOps",
+    "track": "Personal Project / Study Lab",
+    "tag": "GITHUB ACTIONS · OIDC · MATRIX CI/CD",
+    "title": "GitHub Actions CI/CD & OIDC Multi-Env Pipeline",
+    "summary": "Automated, observable GitHub Actions workflow featuring parallel lint/test/build/security-scan jobs, reusable workflows, OIDC passwordless cloud auth, and Staging-to-Production fan-out.",
+    "clientBenefits": [
+      "Parallel CI jobs (lint, test, build, CodeQL & Trivy security scan) catch bugs in minutes",
+      "Passwordless OIDC Federation eliminates long-lived cloud secrets from GitHub settings",
+      "Staging-to-Production environment protection with built-in DORA-style observability metrics"
+    ],
+    "stack": [
+      "GitHub Actions",
+      "CodeQL",
+      "Trivy",
+      "OIDC Federation",
+      "Docker",
+      "Microsoft Azure"
+    ],
+    "diagramType": "gh-actions",
+    "diagramImage": "/diagrams/arch-github-actions-cicd.jpg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Slow, sequential pipelines with hardcoded cloud access keys create developer bottlenecks and security exposure. This GitHub Actions architecture uses reusable workflows, parallel runner matrices, shift-left security scanning, and short-lived OIDC tokens for secure Staging and Production deployments.",
+        "exampleTitle": "Simple Real-World Example: Feature Branch to Production",
+        "examplePoints": [
+          "A developer pushes code (`git push origin main`), triggering `.github/workflows/ci.yml`.",
+          "`lint`, `test`, `build`, and `security-scan` (CodeQL + Trivy) run in parallel and publish SBOM & build artifacts.",
+          "Deployment acquires an ephemeral OIDC token, updates Staging with checks, waits for Required Review, and deploys to Production."
+        ]
+      },
+      "architectureModel": {
+        "title": "6-Phase Observable GitHub Actions Architecture",
+        "layers": [
+          {
+            "name": "Phase 1 & 2: Git + Reusable CI",
+            "layer": "`.github/workflows/*.yml`",
+            "description": "Main workflow delegates cleanly to DRY reusable workflows (`lint.yml`, `test.yml`, `scan.yml`, `deploy.yml`).",
+            "example": "Triggered automatically on push or PR to `main`"
+          },
+          {
+            "name": "Phase 3 & 4: Parallel CI + Artifacts",
+            "layer": "GitHub Hosted + Self-Hosted ARC",
+            "description": "Runs lint, unit/integration tests, Docker builds, and CodeQL/Trivy scans simultaneously, saving SBOM and matrix outputs.",
+            "example": "Ubuntu, Windows, macOS, and K8s ARC runners"
+          },
+          {
+            "name": "Phase 5 & 6: OIDC Deploy + Observe",
+            "layer": "Env Protection & Metrics",
+            "description": "Deploys across Staging -> Production using ephemeral OIDC tokens while tracking Success Rate, Lead Time, and MTTR.",
+            "example": "Slack / Teams / Email / PagerDuty notifications"
+          }
+        ],
+        "flow": "Push Code -> Reusable Workflow -> Parallel CI & Scan -> Artifacts & SBOM -> OIDC Staging/Prod Deploy -> Observability",
+        "securityNote": "OIDC Federation issues short-lived tokens per job—zero long-lived static cloud credentials stored as repository secrets."
+      },
+      "hubSpoke": {
+        "title": "CI Speed vs. CD Protection",
+        "concept": "Feedback stays ultra-fast during parallel CI, while Production releases stay tightly gated during CD.",
+        "hubTitle": "Fast Parallel CI Stages",
+        "hubPoints": [
+          "`lint` — ESLint, Prettier, Type Check",
+          "`test` — Unit Tests, Integration Tests, Coverage",
+          "`build` & `security-scan` — Compile, Docker Build, CodeQL, Trivy"
+        ],
+        "spokeTitle": "Protected CD & Observability",
+        "spokePoints": [
+          "Reusable `deploy.yml` with `needs: [lint, test, build, security-scan]`",
+          "Environment Protection Rules + Required Reviewers for Production",
+          "Built-in metrics: Lead Time, Change Failure Rate, MTTR"
+        ],
+        "analogy": "Simple way to see it: Four inspectors check brakes, lights, engine, and safety gear at the same time before the car enters the highway."
+      },
+      "resourceGroups": {
+        "title": "Pipeline Stage Responsibilities",
+        "concept": "Each numbered stage in the diagram plays a clear operational role.",
+        "table": [
+          ["1. Push & AI Fixes", "Developer pushes code; CodeQL/Copilot surfaces suggested lint & security fixes early"],
+          ["2. Reusable Workflows", "DRY templates (`lint.yml`, `test.yml`, `scan.yml`, `deploy.yml`) enforce consistent standards"],
+          ["3. Parallel Jobs", "Lint, Test, Build, and Security Scan run simultaneously across OS or Kubernetes ARC runners"],
+          ["4. Artifacts & Matrix", "Publishes Lint Report, Test Results, Coverage, Container Image, and SBOM (`matrix-summary.json`)"],
+          ["5. OIDC Deploy Fan-Out", "Authenticates via ephemeral OIDC tokens to deploy Staging then gated Production targets"],
+          ["6. Observe & Notify", "Tracks Success Rate, Lead Time, MTTR, and sends Slack / Teams / Email / PagerDuty alerts"]
+        ],
+        "distinctionNote": "Diagram shows conceptual multi-cloud/Kubernetes fan-out capability; actual Azure CloudOpsPro labs target Azure & Docker/AKS."
+      },
+      "tables": [
+        {
+          "title": "Security & Reliability Guardrails",
+          "headers": ["Control", "Where Applied", "Operational Value"],
+          "rows": [
+            ["OIDC Federation", "Deploy Stage", "Eliminates static secrets via ephemeral token exchange"],
+            ["CodeQL & Trivy", "Parallel Security Job", "Blocks critical CVEs and unsafe code before packaging"],
+            ["SBOM Artifact", "Artifacts & Matrix", "Provides full inventory of software dependencies per build"],
+            ["Required Reviewers", "Production Environment", "Prevents unapproved production rollouts"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        {
+          "name": "GitHub Actions",
+          "role": "Orchestrates parallel CI jobs, reusable workflows, artifact outputs, and gated deployments."
+        },
+        {
+          "name": "CodeQL & Trivy",
+          "role": "Scans source code, container images, and dependencies for vulnerabilities during CI."
+        },
+        {
+          "name": "OIDC Federation",
+          "role": "Replaces static cloud keys with short-lived, cryptographically verified workload tokens."
+        },
+        {
+          "name": "Observability & Alerts",
+          "role": "Measures Success Rate, Deployment Frequency, Lead Time, and Change Failure Rate."
+        }
+      ],
+      "securityDesign": {
+        "frontend": "Automated lint, Prettier, and CodeQL static checks validate UI code on every commit.",
+        "backend": "Container images are scanned with Trivy and tracked with SBOM artifacts prior to promotion.",
+        "database": "Production targets require passed security checks, Staging verification, and Required Review approval.",
+        "flow": "Branch Protection -> Parallel Scan -> Ephemeral OIDC Token -> Environment Approval Gate -> Deploy"
+      },
+      "terraform": {
+        "folderTree": ".github/\n└── workflows/\n    ├── ci.yml (Main Orchestrator)\n    ├── lint.yml (Reusable Lint)\n    ├── test.yml (Reusable Tests)\n    ├── scan.yml (CodeQL + Trivy)\n    └── deploy.yml (OIDC Staging/Prod)",
+        "commands": [
+          { "cmd": "git push origin main", "desc": "Triggers `.github/workflows/ci.yml` on branch update" },
+          { "cmd": "uses: ./.github/workflows/scan.yml", "desc": "Calls shared reusable CodeQL & Trivy security workflow" },
+          { "cmd": "needs: [lint, test, build, security-scan]", "desc": "Ensures deploy never runs if any quality or security check fails" }
+        ],
+        "moduleBenefits": [
+          "DRY workflow architecture keeps repositories clean and easy to maintain",
+          "Parallel execution dramatically shortens developer feedback loops",
+          "Built-in SBOM + DORA metrics support enterprise auditability"
+        ]
+      },
+      "backend": {
+        "title": "Artifact Retention & SBOM Traceability",
+        "description": "Every pipeline run outputs verifiable build artifacts: Lint Reports, Test Results, Coverage, Container Images, and an SBOM (`sbom` + `matrix-summary.json`).",
+        "flow": "Parallel Jobs -> Upload Build Image + SBOM -> GitHub Actions Summary -> Approved Deploy",
+        "benefits": [
+          "Auditors and engineers can inspect exact dependencies inside every deployed build.",
+          "Deployment stage promotes verified immutable artifacts rather than rebuilding."
+        ],
+        "warning": "Ensure Production environments always require Staging checks and explicit reviewer approval."
+      },
+      "cicd": {
+        "title": "Staging to Production Fan-Out & Alerts",
+        "summary": "Successful builds deploy first to Staging with Environment Protection checks, then await Required Review before Production release.",
+        "flowAscii": "CI Passed -> OIDC Token -> Staging (Verified) -> Manual Approval -> Production -> Slack/Teams Alert",
+        "stages": [
+          ["Staging", "Automated deploy after all 4 CI & security checks pass"],
+          ["Protection Gate", "Environment Protection + Required Reviewer sign-off"],
+          ["Production", "OIDC-authenticated rollout across target runtime"],
+          ["Observability", "Tracks MTTR, Success Rate & routes alerts to Slack/Teams/PagerDuty"]
+        ],
+        "authNote": "OIDC trust policies are scoped strictly to specific GitHub organization, repository, and environment names."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "centralized-monitoring-alerting-platform",
+    "status": "Completed",
+    "domain": "Monitoring & FinOps",
+    "track": "Portfolio Lab · Observability",
+    "tag": "AZURE MONITOR · PROMETHEUS · GRAFANA · LINUX",
+    "title": "Centralized Monitoring & Alerting Platform",
+    "summary": "Unified observability stack monitoring CPU, RAM, and disk across multiple Azure Linux/Windows VMs using Prometheus, Grafana dashboards, Azure Monitor, and automated critical alerts.",
+    "clientBenefits": [
+      "Real-time CPU, RAM, and disk visibility across multiple Azure VMs in one place",
+      "Proactive PromQL & Azure Monitor alerts notify engineers before downtime hits",
+      "Unified Grafana + Log Analytics dashboards shorten incident diagnosis"
+    ],
+    "stack": ["Linux", "Azure Monitor", "Grafana", "Prometheus", "Alerting"],
+    "diagramType": "monitoring-platform",
+    "diagramImage": "/diagrams/arch-monitoring-alerting.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Checking CPU and disk space by SSH-ing into individual servers fails as soon as you manage more than a few VMs. This project centralizes Linux/Windows VM metrics into Prometheus, Grafana, and Azure Monitor with automatic critical notifications.",
+        "exampleTitle": "Simple Real-World Example: Catching Disk Full Before App Crash",
+        "examplePoints": [
+          "Linux VMs run `node_exporter` exposing CPU, RAM, disk I/O, and uptime metrics on port 9100.",
+          "Prometheus scrapes targets every 15 seconds while Azure Monitor gathers platform telemetry.",
+          "When disk usage crosses 85% or CPU stays above 90%, Alertmanager / Azure Monitor sends an alert before services crash."
+        ]
+      },
+      "architectureModel": {
+        "title": "3-Layer Telemetry & Alerting Flow",
+        "layers": [
+          { "name": "Collection Tier", "layer": "Multi-VM Fleet", "description": "Node exporters & Azure Monitor Agents on Ubuntu/Windows VMs.", "example": "CPU, RAM, Disk, Network IO" },
+          { "name": "Aggregation Tier", "layer": "Prometheus & Log Analytics", "description": "Time-series storage evaluating threshold rules continuously.", "example": "15s scrape interval + KQL queries" },
+          { "name": "Visualization & Alert", "layer": "Grafana & Alerting", "description": "Live NOC-style dashboards and webhook/email notifications.", "example": "P1/P2 alerts to Slack/Teams/Email" }
+        ],
+        "flow": "Azure VMs -> Node Exporter & Azure Monitor Agent -> Prometheus & Log Analytics -> Grafana & Alert Notifications",
+        "securityNote": "Prometheus scrape port `9100` is restricted by NSG rules so only the internal monitoring server subnet can reach it."
+      },
+      "hubSpoke": {
+        "title": "Open-Source Metrics + Azure Native Telemetry",
+        "concept": "Combines deep OS-level Prometheus scraping with cloud-native Azure Monitor host metrics.",
+        "hubTitle": "Prometheus & Grafana",
+        "hubPoints": ["15-second OS CPU/RAM/Disk scraping", "Custom PromQL alert expressions", "Multi-panel Grafana dashboards"],
+        "spokeTitle": "Azure Monitor Integration",
+        "spokePoints": ["Subscription-wide VM Insights & Activity Logs", "Action Groups for Email/SMS/Webhook", "Long-term Log Analytics retention"],
+        "analogy": "Simple way to see it: Like a car dashboard + warning lights—you see speed, fuel, and engine temperature continuously rather than waiting for smoke."
+      },
+      "resourceGroups": {
+        "title": "Key Monitoring Metrics Covered",
+        "concept": "Every monitored VM tracks core saturation and health signals.",
+        "table": [
+          ["CPU Utilization", "Sustained > 85% alerts scale or process bottleneck"],
+          ["Memory (RAM)", "Tracks used vs. swap pressure to catch OOM risk"],
+          ["Disk Space & IOPS", "Flags `/` or `/var/log` crossing 80–85% usage"],
+          ["Heartbeat / Availability", "Immediate critical alert if VM exporter stops responding"]
+        ],
+        "distinctionNote": "Practiced in lab setups alongside multi-VM Linux administration."
+      },
+      "tables": [
+        {
+          "title": "Alert Severity & Response Design",
+          "headers": ["Severity", "Condition Example", "Action Triggered"],
+          "rows": [
+            ["Critical (Sev 1)", "VM Down or Disk > 92%", "Immediate Email + Webhook Alert"],
+            ["Warning (Sev 2)", "CPU > 85% for 10 mins", "Slack/Teams Notification + Ticket"],
+            ["Info (Sev 3)", "Memory spike recovery", "Logged in Grafana annotation history"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Prometheus", "role": "Scrapes and stores time-series host metrics and evaluates PromQL alert rules." },
+        { "name": "Grafana", "role": "Renders interactive CPU, RAM, Disk, and availability dashboards across VMs." },
+        { "name": "Azure Monitor", "role": "Captures native Azure compute telemetry, activity logs, and Action Group alerts." },
+        { "name": "Linux Administration", "role": "Runs systemd exporter services safely inside scoped NSG rules." }
+      ],
+      "securityDesign": {
+        "frontend": "Grafana login protected behind RBAC and HTTPS reverse proxy.",
+        "backend": "Exporter endpoints (`9100`) blocked from public internet via subnet NSGs.",
+        "database": "Telemetry retention bounded and backed up to prevent monitoring disk bloat.",
+        "flow": "Internal VNet Only -> Scoped NSG Scrape -> Authenticated Grafana UI"
+      },
+      "terraform": {
+        "folderTree": "monitoring-stack/\n├── main.tf\n├── log-analytics.tf\n├── alert-rules.tf\n└── docker-compose.yml (Prometheus + Grafana)",
+        "commands": [
+          { "cmd": "systemctl status node_exporter", "desc": "Verifies metric exporter runs cleanly on monitored Linux VMs" },
+          { "cmd": "promtool check rules alerts.yml", "desc": "Validates PromQL alert thresholds before reloading Prometheus" }
+        ],
+        "moduleBenefits": ["Zero blind spots across VM fleets", "Reusable Grafana dashboards for new VMs", "Fast root-cause triage"]
+      },
+      "backend": {
+        "title": "Metrics Retention & Action Groups",
+        "description": "Prometheus stores short-term high-resolution metrics while Log Analytics retains audit logs and platform metrics.",
+        "flow": "Node Exporter -> Prometheus TSDB + Log Analytics -> Action Group Alerts",
+        "benefits": ["Separates high-frequency OS telemetry from long-term audit compliance logs."],
+        "warning": "Always test alert routing after setup so muted or broken webhooks don't go unnoticed."
+      },
+      "cicd": {
+        "title": "Alert & Dashboard as Code",
+        "summary": "Alert thresholds and Grafana JSON dashboards live in Git alongside Terraform monitoring rules.",
+        "flowAscii": "Update alerts.yml -> Lint Check -> Reload Prometheus / Apply Monitor Rule -> Verify Test Alert",
+        "stages": [
+          ["Lint", "Validate YAML & PromQL syntax in CI"],
+          ["Deploy", "Update Azure Monitor rules & Grafana provisioning"],
+          ["Verify", "Trigger synthetic test alert to confirm delivery"]
+        ],
+        "authNote": "Alert webhooks and API tokens stay inside Azure Key Vault / GitHub Secrets."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "azure-finops-cost-optimization",
+    "status": "Completed",
+    "domain": "Monitoring & FinOps",
+    "track": "Portfolio Lab · Cloud FinOps",
+    "tag": "AZURE COST MANAGEMENT · PYTHON · AZURE CLI · POWER BI",
+    "title": "Azure FinOps & Cost Optimization",
+    "summary": "Cloud cost governance workflow analyzing Azure resource spending, detecting orphaned disks and unused resources, enforcing mandatory cost tags, setting budget alerts, and publishing Power BI reports.",
+    "clientBenefits": [
+      "Spots unattached managed disks, idle Public IPs, and oversized Dev VMs quickly",
+      "Enforces CostCenter/Owner/Env tags for clear per-team spend allocation",
+      "Automated Budget Alerts & Python/CLI reports prevent surprise cloud bills"
+    ],
+    "stack": ["Azure Cost Management", "Python", "Azure CLI", "Power BI"],
+    "diagramType": "finops-platform",
+    "diagramImage": "/diagrams/arch-finops-cost.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Cloud bills spike silently when teams forget to delete orphaned managed disks, unattached Public IPs, or leave Dev VMs running 24/7. This FinOps lab automates resource auditing, tagging visibility, budget threshold alerts, and monthly Power BI cost breakdowns.",
+        "exampleTitle": "Simple Real-World Example: Finding Orphaned Resources After Lab Cleanup",
+        "examplePoints": [
+          "An automated Azure CLI + Python audit script scans all Resource Groups weekly for unattached Disks (`diskState = Unattached`) and unassociated Public IPs.",
+          "Resources are grouped by `CostCenter`, `Environment`, and `Owner` tags.",
+          "Budget Alerts notify owners at 50%, 80%, and 100% of forecasted monthly spend while Power BI visualizes trends."
+        ]
+      },
+      "architectureModel": {
+        "title": "4-Step FinOps Control Loop",
+        "layers": [
+          { "name": "Inform (Visibility)", "layer": "Tags + Exports", "description": "Normalize `Env`, `Owner`, and `CostCenter` tags across subscriptions.", "example": "Azure Cost Management daily exports" },
+          { "name": "Audit (Waste Detection)", "layer": "Python + Azure CLI", "description": "Scan idle VMs, unattached disks, and unused Public IPs.", "example": "Weekly orphaned resource CSV/JSON report" },
+          { "name": "Optimize & Govern", "layer": "Budgets & Power BI", "description": "Auto-shutdown Dev VMs, alert at 80% budget, visualize in Power BI.", "example": "Right-sizing + Reserved Instance planning" }
+        ],
+        "flow": "Azure Usage API -> Python/CLI Waste Scanner & Cost Export -> Tag Grouping -> Budget Alerts & Power BI",
+        "securityNote": "Audit scripts use Read-Only RBAC (`Cost Management Reader` + `Reader`)—no accidental deletes without review."
+      },
+      "hubSpoke": {
+        "title": "Tagging Chargeback + Automated Waste Cleanup",
+        "concept": "Pairs financial accountability (who owns the spend) with technical hygiene (removing idle waste).",
+        "hubTitle": "Automated Financial Guardrails",
+        "hubPoints": ["Monthly & quarterly Budget Alerts", "Power BI spend-by-environment visuals", "Forecast anomaly notifications"],
+        "spokeTitle": "Technical Cost Reduction",
+        "spokePoints": ["Detect unattached Managed Disks & snapshots", "Auto-shutdown non-prod Dev/QA VMs off-hours", "Right-size over-provisioned VM SKUs"],
+        "analogy": "Simple way to see it: Like smart home utility meters that alert you early and turn off lights in empty rooms automatically."
+      },
+      "resourceGroups": {
+        "title": "Mandatory Cost Allocation Tags",
+        "concept": "Consistent tags let Finance and DevOps filter every dollar cleanly.",
+        "table": [
+          ["Environment", "`dev`, `qa`, `preprod`, `prod` spend tracking"],
+          ["CostCenter", "Maps infrastructure bill to department or client project"],
+          ["Owner", "Identifies the engineer/team responsible for idle cleanup"],
+          ["AutoShutdown", "Flags non-prod VMs eligible for nightly stop schedules"]
+        ],
+        "distinctionNote": "Lab simulation & automation script patterns (no fabricated savings percentages claimed)."
+      },
+      "tables": [
+        {
+          "title": "Common Azure Cloud Waste Checklist",
+          "headers": ["Resource Type", "How Waste Happens", "Automated Check"],
+          "rows": [
+            ["Managed Disks", "VM deleted without deleting OS/data disk", "Flag `diskState == Unattached`"],
+            ["Public IP Addresses", "Standard static IPs billed when unlinked", "Flag `ipConfiguration == null`"],
+            ["Non-Prod VMs", "Dev/QA VMs left running weekends/nights", "Enforce 8 PM auto-shutdown schedule"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Azure Cost Management", "role": "Tracks actual vs. forecasted subscription spend and fires Budget Alerts." },
+        { "name": "Python & Azure CLI", "role": "Queries Azure Resource Graph / CLI to list unused resources and generate reports." },
+        { "name": "Power BI", "role": "Transforms raw Azure cost exports into clear visual executive & team dashboards." }
+      ],
+      "securityDesign": {
+        "frontend": "Power BI cost dashboards shared strictly with authorized FinOps/engineering stakeholders.",
+        "backend": "Automation uses least-privilege `Reader` role before generating cleanup recommendations.",
+        "database": "Cost export blobs stored encrypted in private Azure Storage accounts.",
+        "flow": "Read-Only Audit -> Human Review -> Controlled Decommission"
+      },
+      "terraform": {
+        "folderTree": "finops-automation/\n├── budgets.tf\n├── scripts/audit_unused_resources.py\n└── reports/cost_summary.json",
+        "commands": [
+          { "cmd": "az disk list --query \"[?diskState=='Unattached']\"", "desc": "Finds orphaned managed disks still billing storage monthly" },
+          { "cmd": "az network public-ip list --query \"[?ipConfiguration==null]\"", "desc": "Identifies unassociated static Public IPs" }
+        ],
+        "moduleBenefits": ["Zero surprise month-end invoices", "Clear cost ownership by project tag", "Actionable weekly cleanup lists"]
+      },
+      "backend": {
+        "title": "Automated Cost Reports & Exports",
+        "description": "Scheduled exports drop daily CSV billing data into an Azure Storage container consumed by Python and Power BI.",
+        "flow": "Azure Billing Export -> Storage Account -> Power BI / Python Summary",
+        "benefits": ["Maintains multi-month historical spending trends for right-sizing decisions."],
+        "warning": "Always verify disk snapshots/backups before deleting an unattached disk flagged by an automated script."
+      },
+      "cicd": {
+        "title": "Scheduled Weekly Audit Workflow",
+        "summary": "A weekly scheduled pipeline runs the Python/Azure CLI audit and posts a clean waste report summary.",
+        "flowAscii": "Cron Trigger -> Azure OIDC Login (Reader) -> Run Python Cost Audit -> Publish Report & Budget Alert",
+        "stages": [
+          ["Authenticate", "Passwordless OIDC login with Reader scope"],
+          ["Analyze", "Check unattached disks, idle IPs, missing cost tags"],
+          ["Report", "Deliver summary table + budget status"]
+        ],
+        "authNote": "Automation never auto-deletes Production resources; cleanup remains human-approved."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "azure-backup-dr-automation",
+    "status": "Completed",
+    "domain": "Governance & Backup",
+    "track": "Portfolio Lab · Backup & DR",
+    "tag": "AZURE BACKUP · RECOVERY VAULT · POWERSHELL · TERRAFORM",
+    "title": "Azure Backup & Disaster Recovery Automation",
+    "summary": "Automated backup and disaster recovery architecture provisioning Recovery Services Vaults via Terraform, scheduling VM backup policies, running PowerShell restore tests, and documenting DR procedures.",
+    "clientBenefits": [
+      "Protects critical VMs automatically with daily Recovery Services Vault snapshots",
+      "Soft Delete & RBAC guard backups against accidental or malicious deletion",
+      "Tested PowerShell restore drills prove recovery works before an outage occurs"
+    ],
+    "stack": ["Azure Backup", "Recovery Services Vault", "PowerShell", "Terraform"],
+    "diagramType": "backup-dr",
+    "diagramImage": "/diagrams/arch-backup-dr.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Having backups enabled on paper means nothing if restores are never tested or if a single VM misconfiguration is missing from backup coverage. This project automates Recovery Services Vault deployment via Terraform and pairs it with scheduled policies and repeatable PowerShell restore verification.",
+        "exampleTitle": "Simple Real-World Example: Verified Restore Drill Before Release",
+        "examplePoints": [
+          "Terraform creates the Recovery Services Vault and binds a Daily Retention Policy (`30 days daily, 12 weeks weekly`).",
+          "Critical Windows & Linux VMs are registered automatically under the policy.",
+          "A PowerShell DR test restores a snapshot into an isolated test subnet to confirm boot health and RTO/RPO readiness."
+        ]
+      },
+      "architectureModel": {
+        "title": "Backup, Vault Isolation & Restore Verification Flow",
+        "layers": [
+          { "name": "Policy Provisioning", "layer": "Terraform IaC", "description": "Defines Recovery Services Vault, redundancy (GRS/LRS), and retention.", "example": "Standardized daily/weekly policies" },
+          { "name": "Automated Snapshots", "layer": "Azure Backup Engine", "description": "Takes application-consistent VM & disk restore points nightly.", "example": "Soft Delete protected vault storage" },
+          { "name": "Restore Testing", "layer": "PowerShell DR Drill", "description": "Validates disk/VM restoration into an isolated non-prod VNet.", "example": "Documented RTO/RPO drill results" }
+        ],
+        "flow": "Azure VMs -> Backup Policy Schedule -> Recovery Services Vault (Soft Delete) -> Periodic PowerShell Restore Test",
+        "securityNote": "Soft Delete keeps deleted backup data recoverable for 14+ days even against accidental vault purge."
+      },
+      "hubSpoke": {
+        "title": "Backup vs. Disaster Recovery (RPO / RTO)",
+        "concept": "Backups protect against file corruption and accidental deletion; DR restores full service continuity in an alternate zone or region.",
+        "hubTitle": "Azure Backup Protection",
+        "hubPoints": ["Daily scheduled snapshots", "Instant restore + Vault retention", "Protects against OS corruption & ransomware"],
+        "spokeTitle": "DR Automation & Testing",
+        "spokePoints": ["Geo-Redundant Storage (GRS) option", "Isolated restore drill via PowerShell", "Step-by-step DR runbooks"],
+        "analogy": "Simple way to see it: Backup is your spare key and safe archive; a DR drill is actually practicing unlocking the spare door in the dark."
+      },
+      "resourceGroups": {
+        "title": "Backup Policy & Retention Structure",
+        "concept": "Tiered policies match backup cost to server criticality.",
+        "table": [
+          ["Production Tier", "Daily snapshot + 30-day Vault + 12-week retention (GRS)"],
+          ["Dev / QA Tier", "Daily snapshot + 7-day retention (LRS) for cost balance"],
+          ["Restore Verification", "Restore disk/VM to isolated test subnet—never overwrite live VM"]
+        ],
+        "distinctionNote": "Lab design & PowerShell test scripts; no production customer SLAs claimed."
+      },
+      "tables": [
+        {
+          "title": "Key Recovery Terms Explained Simply",
+          "headers": ["Term", "Plain English Meaning", "How Handled Here"],
+          "rows": [
+            ["RPO (Recovery Point)", "Maximum data loss you can tolerate (e.g., 24 hrs)", "Nightly scheduled Azure Backup"],
+            ["RTO (Recovery Time)", "How fast systems must be back online", "Pre-tested PowerShell restore scripts"],
+            ["Soft Delete", "Safety grace period if backups are deleted", "Enabled on Recovery Services Vault"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Recovery Services Vault", "role": "Central encrypted storage & policy manager for VM and database restore points." },
+        { "name": "Azure Backup", "role": "Executes scheduled application-consistent VM snapshots automatically." },
+        { "name": "PowerShell", "role": "Automates restore readiness checks, inventory audit, and DR drill execution." },
+        { "name": "Terraform", "role": "Provisions Vaults, Backup Policies, and VM backup attachments declaratively." }
+      ],
+      "securityDesign": {
+        "frontend": "Access to Recovery Vault restricted via Azure RBAC (`Backup Operator` vs `Contributor`).",
+        "backend": "Soft Delete & Multi-User Authorization (MUA) protect against destructive backup tampering.",
+        "database": "Snapshots encrypted at rest using Azure platform or customer-managed keys.",
+        "flow": "Protected VM -> Encrypted Snapshot -> Soft-Delete Vault -> Tested Isolated Restore"
+      },
+      "terraform": {
+        "folderTree": "backup-dr/\n├── vault.tf\n├── policies.tf\n├── scripts/Test-AzureVmRestore.ps1\n└── docs/dr-runbook.md",
+        "commands": [
+          { "cmd": "Get-AzRecoveryServicesBackupJob", "desc": "Checks success/failure status of recent VM backup jobs" },
+          { "cmd": "Restore-AzRecoveryServicesBackupItem", "desc": "Triggers scripted restore into an isolated test Resource Group" }
+        ],
+        "moduleBenefits": ["Zero unbacked production VMs", "Repeatable DR validation drills", "Clear documented handover runbooks"]
+      },
+      "backend": {
+        "title": "Vault Compliance & Audit Trail",
+        "description": "Every backup job and restore test logs execution status to Azure Monitor / Log Analytics.",
+        "flow": "Backup Job -> Diagnostics to Log Analytics -> Failure Alert Notification",
+        "benefits": ["Failed nightly backups trigger immediate morning alerts rather than silent gaps."],
+        "warning": "Never test a restore directly onto the live Production subnet with the same private IP/hostname."
+      },
+      "cicd": {
+        "title": "IaC Policy Provisioning",
+        "summary": "Backup Vaults and retention schedules are managed alongside compute Terraform deployments.",
+        "flowAscii": "Add New VM Module -> Attach Default Backup Policy -> Apply via Pipeline -> Verify First Snapshot",
+        "stages": [
+          ["Terraform Plan", "Confirm VM + BackupProtectedVM association"],
+          ["Apply", "Register VM with Recovery Vault"],
+          ["Verify", "Confirm initial restore point created cleanly"]
+        ],
+        "authNote": "Automation uses Managed Identity / Service Connection permissions scoped to Backup management."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "zero-downtime-blue-green-deployment",
+    "status": "Completed",
+    "domain": "CI/CD & GitOps",
+    "track": "Portfolio Lab · Release Engineering",
+    "tag": "DOCKER · KUBERNETES · HELM · AZURE DEVOPS",
+    "title": "Zero-Downtime Application Deployment",
+    "summary": "Production release strategy implementing Blue-Green and Rolling Kubernetes deployments with Helm, automated HTTP readiness health probes, traffic switching, and instant rollback protection.",
+    "clientBenefits": [
+      "Users experience zero dropped requests during live application upgrades",
+      "New Green release passes automated health probes before receiving any live traffic",
+      "Instant one-step traffic switchback to Blue if errors appear post-release"
+    ],
+    "stack": ["Docker", "Kubernetes", "Helm", "Azure DevOps"],
+    "diagramType": "blue-green",
+    "diagramImage": "/diagrams/arch-blue-green.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Stopping an application server to deploy new code causes downtime, broken user sessions, and stressful rollbacks. This architecture demonstrates Blue-Green and Rolling update patterns so new container versions start, pass health checks, and take traffic smoothly.",
+        "exampleTitle": "Simple Real-World Example: Upgrading Web API v1.0 to v1.1 Live",
+        "examplePoints": [
+          "Live users currently hit **Blue (`v1.0`)** pods behind the Kubernetes Service / Ingress.",
+          "Azure DevOps deploys **Green (`v1.1`)** pods alongside Blue without cutting live sessions.",
+          "Once `/health` probes pass, the Service selector or Ingress switches traffic cleanly to Green—and reverts instantly to Blue if needed."
+        ]
+      },
+      "architectureModel": {
+        "title": "Blue-Green & Rolling Update Traffic Flow",
+        "layers": [
+          { "name": "Ingress / Service", "layer": "Traffic Router", "description": "Routes live traffic based on active version label (`slot: blue` vs `slot: green`).", "example": "Zero dropped connections" },
+          { "name": "Blue Deployment", "layer": "Stable v1.0", "description": "Stays warm and ready during cutover for instant rollback.", "example": "Helm revision N-1" },
+          { "name": "Green Deployment", "layer": "Candidate v1.1", "description": "Tested with readiness & liveness HTTP probes prior to switch.", "example": "Docker image scanned & tagged `v1.1`" }
+        ],
+        "flow": "Azure DevOps Build -> Deploy Green v1.1 -> Pass Health Probes -> Switch Service Selector -> Monitor -> Clean Blue",
+        "securityNote": "Immutable image tags (`v1.1`, never `:latest`) guarantee exact rollback parity between Blue and Green."
+      },
+      "hubSpoke": {
+        "title": "Blue-Green vs. Rolling Updates",
+        "concept": "Two complementary strategies tailored to application compatibility.",
+        "hubTitle": "Blue-Green Deployment",
+        "hubPoints": ["Two full parallel versions running briefly", "Instant traffic switch & instant rollback", "Best for major UI/API cutovers"],
+        "spokeTitle": "Rolling Deployment",
+        "spokePoints": ["Replaces pods gradually (`maxUnavailable: 0`)", "Lower temporary compute cost", "Best for stateless backward-compatible APIs"],
+        "analogy": "Simple way to see it: Like building a brand-new bridge lane beside the old one, testing it with safety trucks, and only then waving cars across."
+      },
+      "resourceGroups": {
+        "title": "Health Probe Mechanics",
+        "concept": "Kubernetes never sends traffic until readiness probes succeed.",
+        "table": [
+          ["Startup Probe", "Gives slow-starting apps time to initialize before killing pods"],
+          ["Readiness Probe", "Controls whether pod IP receives live Service traffic (`/health`)"],
+          ["Liveness Probe", "Restarts deadlocked containers automatically if `/health` stalls"]
+        ],
+        "distinctionNote": "Blueprint & lab validation aligned with Kubernetes study track."
+      },
+      "tables": [
+        {
+          "title": "Release Validation Checklist",
+          "headers": ["Release Stage", "Automated Verification", "Failure Outcome"],
+          "rows": [
+            ["Build", "Docker multi-stage build + image tag `v1.1`", "Pipeline stops before cluster touch"],
+            ["Pre-Switch", "Smoke test against Green preview endpoint", "Live Blue stays 100% untouched"],
+            ["Post-Switch", "Error rate / 5xx check & `helm rollback` readiness", "Instant Service revert to Blue"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Docker", "role": "Packages deterministic immutable application builds with `/health` check support." },
+        { "name": "Kubernetes & Helm", "role": "Orchestrates pod replicas, readiness probes, and parameterized slot/version switches." },
+        { "name": "Azure DevOps", "role": "Automates build, slot preview, approval gate, and deployment promotion." }
+      ],
+      "securityDesign": {
+        "frontend": "Ingress enforces TLS termination before routing to active slot Service.",
+        "backend": "Green containers scanned before cluster deployment.",
+        "database": "Schema migrations use backward-compatible expand-and-contract rules so both Blue and Green work during switchover.",
+        "flow": "Scan Image -> Deploy Green -> Smoke Verify -> Controlled Switch"
+      },
+      "terraform": {
+        "folderTree": "zero-downtime-release/\n├── azure-pipelines.yml\n└── charts/app/\n    ├── Chart.yaml\n    ├── values.yaml\n    └── templates/deployment.yaml",
+        "commands": [
+          { "cmd": "kubectl rollout status deployment/app-api", "desc": "Monitors zero-downtime pod replacement until ready" },
+          { "cmd": "helm rollback app-api 1", "desc": "Restores previous stable Blue release revision in seconds" }
+        ],
+        "moduleBenefits": ["Zero user-facing release downtime", "Repeatable Helm release history", "Calm stress-free rollbacks"]
+      },
+      "backend": {
+        "title": "Database Backward-Compatibility Rule",
+        "description": "True zero-downtime releases ensure database schema changes never break the still-running Blue pods during transition.",
+        "flow": "Add Nullable Column -> Deploy Green -> Migrate Data -> Switch Traffic -> Retire Old Column",
+        "benefits": ["Prevents `500 Internal Server Error` crashes during overlapping Blue + Green windows."],
+        "warning": "Never run destructive `DROP COLUMN` SQL scripts before the Blue version is fully drained."
+      },
+      "cicd": {
+        "title": "Pipeline Switch & Auto-Rollback",
+        "summary": "Azure DevOps runs build, deploys Green, tests `/health`, waits for sign-off if Production, and cuts traffic over.",
+        "flowAscii": "Build v1.1 -> Deploy Green -> Health Check OK -> Switch Selector -> Post-Deploy Check",
+        "stages": [
+          ["Deploy Slot", "Roll out Green pods with `maxUnavailable: 0`"],
+          ["Verify", "Poll readiness & HTTP `/health` endpoints"],
+          ["Cutover", "Flip Service target / ingress route to Green"]
+        ],
+        "authNote": "Pipeline authenticates to cluster via scoped RBAC Service Account / Workload Identity."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "azure-governance-compliance-automation",
+    "status": "Completed",
+    "domain": "Governance & Backup",
+    "track": "Portfolio Lab · Cloud Governance",
+    "tag": "AZURE POLICY · RBAC · TERRAFORM · POWERSHELL",
+    "title": "Azure Governance & Compliance Automation",
+    "summary": "Automated cloud governance enforcing allowed Azure regions, mandatory resource tagging, least-privilege RBAC, Managed Identity policies, and scheduled compliance reporting via Terraform & PowerShell.",
+    "clientBenefits": [
+      "Prevents accidental provisioning in unapproved or costly Azure regions",
+      "Enforces mandatory CostCenter and Environment tags at deployment time",
+      "Replaces broad Owner permissions with scoped RBAC & Managed Identity"
+    ],
+    "stack": ["Azure Policy", "RBAC", "Terraform", "PowerShell"],
+    "diagramType": "governance-policy",
+    "diagramImage": "/diagrams/arch-governance-policy.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "In multi-engineer Azure environments, security and cost mistakes happen quickly when anyone can spin up expensive GPUs in random regions without tags or RBAC boundaries. Azure Policy & RBAC governance stops non-compliant deployments automatically.",
+        "exampleTitle": "Simple Real-World Example: Blocking Untagged VMs in Wrong Regions",
+        "examplePoints": [
+          "An engineer tries to create a VM in `East US` instead of approved `Central India`, or forgets the `Environment` tag.",
+          "Azure Policy (`Allowed locations` + `Require a tag on resource groups`) denies the deployment automatically.",
+          "PowerShell compliance scripts summarize policy compliance across Management Groups and Subscriptions."
+        ]
+      },
+      "architectureModel": {
+        "title": "Preventative Governance & Compliance Architecture",
+        "layers": [
+          { "name": "Policy Guardrails", "layer": "Azure Policy Initiatives", "description": "Built-in & custom JSON rules evaluated before ARM creates resources.", "example": "Allowed Locations + Require Tags" },
+          { "name": "Identity Scope", "layer": "RBAC & Managed Identity", "description": "Assigns Reader/Contributor narrowly at Resource Group scope.", "example": "No permanent subscription-wide Owner" },
+          { "name": "Audit & Reporting", "layer": "PowerShell + Compliance", "description": "Queries non-compliant resources and exports governance scorecards.", "example": "Weekly compliance audit CSV" }
+        ],
+        "flow": "ARM Deployment Request -> Azure Policy Check -> RBAC Authorization -> Create Resource / Deny Non-Compliant",
+        "securityNote": "Policy evaluation applies to Portal clicks, Azure CLI, AND Terraform applies alike—nobody can bypass guardrails."
+      },
+      "hubSpoke": {
+        "title": "RBAC (Who) vs. Azure Policy (What)",
+        "concept": "A classic Azure architectural distinction often asked in interviews!",
+        "hubTitle": "Azure RBAC (Who Can Act)",
+        "hubPoints": ["Controls WHO has access (Reader, Contributor, User Access Admin)", "Scoped to Management Group, Subscription, RG, or Resource", "Uses Microsoft Entra ID & Managed Identities"],
+        "spokeTitle": "Azure Policy (What Is Allowed)",
+        "spokePoints": ["Controls WHAT properties resources must follow", "Blocks disallowed regions, missing tags, public blobs, or oversized SKUs", "Enforces compliance even for Contributors"],
+        "analogy": "Simple way to see it: RBAC is your employee badge letting you enter the building; Policy is the building rule saying you must wear a safety helmet inside."
+      },
+      "resourceGroups": {
+        "title": "Core Implemented Policy Rules",
+        "concept": "Four high-value policies deployed cleanly via Terraform.",
+        "table": [
+          ["Allowed Locations", "Restricts deployments to approved compliance regions (e.g., Central India)"],
+          ["Require Tag on Resources", "Denies deployments missing `Environment` or `Owner` tags"],
+          ["Deny Public Blob Access", "Prevents accidental public anonymous storage containers"],
+          ["Allowed VM Size SKUs", "Blocks accidental oversized/expensive VM SKU selection in Dev"]
+        ],
+        "distinctionNote": "Hands-on governance lab blueprints codified with Terraform."
+      },
+      "tables": [
+        {
+          "title": "Policy Effect Modes",
+          "headers": ["Policy Effect", "Behavior", "When Used"],
+          "rows": [
+            ["Audit", "Allows creation but flags non-compliant in portal", "Testing new policies safely first"],
+            ["Deny", "Hard-blocks non-compliant API/Terraform deploys", "Enforcing regions, tags & security"],
+            ["Modify / Append", "Automatically injects inherited RG tags", "Cleaning up missing metadata"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Azure Policy", "role": "Enforces allowed regions, mandatory tags, and security baselines subscription-wide." },
+        { "name": "RBAC & Managed Identity", "role": "Enforces least-privilege access without static service principal passwords." },
+        { "name": "Terraform", "role": "Manages Policy Definitions, Policy Assignments, and RBAC bindings as code." },
+        { "name": "PowerShell", "role": "Automates `Get-AzPolicyState` compliance reporting across Resource Groups." }
+      ],
+      "securityDesign": {
+        "frontend": "Storage accounts blocked from anonymous public blob reads via Policy.",
+        "backend": "Workloads authenticate via Managed Identities scoped cleanly to target Key Vault/Storage.",
+        "database": "SQL servers audited/restricted against open `0.0.0.0/0` firewall rules.",
+        "flow": "Policy Audit -> Terraform Assignment -> Deny Non-Compliant -> PowerShell Report"
+      },
+      "terraform": {
+        "folderTree": "governance/\n├── policies.tf\n├── rbac.tf\n├── initiatives.tf\n└── scripts/Export-ComplianceReport.ps1",
+        "commands": [
+          { "cmd": "az policy state summarize", "desc": "Displays subscription compliance percentage by Policy Assignment" },
+          { "cmd": "Get-AzPolicyState -Filter \"ComplianceState eq 'NonCompliant'\"", "desc": "Lists non-compliant resources for remediation" }
+        ],
+        "moduleBenefits": ["Zero governance drift across environments", "Stops bad configurations before billing/risk starts", "Auditable compliance posture"]
+      },
+      "backend": {
+        "title": "Safe Policy Rollout (Audit -> Deny)",
+        "description": "New policies roll out first in `Audit` mode so existing workloads are inventoried before switching to `Deny`.",
+        "flow": "Create Policy (Audit) -> Review Non-Compliant -> Remediate Tags -> Enforce (Deny)",
+        "benefits": ["Prevents breaking active CI/CD pipelines unexpectedly during rollout."],
+        "warning": "Always exclude bootstrap management groups or test new `Deny` rules in Sandbox/Dev first."
+      },
+      "cicd": {
+        "title": "Governance as Code Workflow",
+        "summary": "Policy definitions live in Git and pass Peer Review before subscription assignment.",
+        "flowAscii": "Edit policies.tf -> Terraform Plan (Diff Policy Assignments) -> Lead Review -> Apply",
+        "stages": [
+          ["Validate", "Check JSON rule schemas & parameters"],
+          ["Plan", "Verify exact scopes (`Dev` vs `Prod`) affected"],
+          ["Report", "Run post-apply compliance summary"]
+        ],
+        "authNote": "Only privileged Security/Platform CI pipelines hold Policy Contributor scope."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "gitops-argocd-kubernetes",
+    "status": "Active Study",
+    "domain": "CI/CD & GitOps",
+    "track": "Study & Lab · GitOps",
+    "tag": "KUBERNETES · ARGO CD · HELM · GITHUB",
+    "title": "GitOps-Based Infrastructure & Application Management",
+    "summary": "Declarative GitOps delivery blueprint using Argo CD and Helm on Kubernetes—synchronizing Git commits automatically, detecting live cluster drift, and enabling instant Git-based rollbacks.",
+    "clientBenefits": [
+      "Git becomes the single source of truth for every Kubernetes environment",
+      "Argo CD detects and heals unauthorized manual `kubectl` cluster drift",
+      "Instant declarative rollback simply by reverting a commit in GitHub"
+    ],
+    "stack": ["Kubernetes", "Argo CD", "Helm", "GitHub"],
+    "diagramType": "gitops-argocd",
+    "diagramImage": "/diagrams/arch-gitops-argocd.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Traditional push-based CI pipelines execute `kubectl apply` and forget—leaving clusters vulnerable to manual hotfix drift (`kubectl edit`) that never makes it back to Git. GitOps flips the model: Argo CD runs inside the cluster and continuously pulls the desired state from GitHub.",
+        "exampleTitle": "Simple Real-World Example: Self-Healing Configuration Drift",
+        "examplePoints": [
+          "GitHub stores Helm `values.yaml` specifying `replicaCount: 3` and image `v1.2`.",
+          "Someone manually changes replicas to `1` inside the cluster during troubleshooting.",
+          "Argo CD immediately detects `OutOfSync` drift and restores `replicaCount: 3` automatically (when Self-Heal is enabled)."
+        ]
+      },
+      "architectureModel": {
+        "title": "Pull-Based GitOps Reconciliation Loop",
+        "layers": [
+          { "name": "Desired State", "layer": "GitHub Repository", "description": "Versioned Helm charts and Kustomize/YAML overlays (`dev`, `prod`).", "example": "PR reviews guard every manifest change" },
+          { "name": "Reconciler", "layer": "Argo CD Controller", "description": "Continuously compares Git HEAD vs. live Kubernetes API objects.", "example": "Sync Status: Synced / OutOfSync" },
+          { "name": "Target Runtime", "layer": "Kubernetes / AKS", "description": "Workloads automatically converged & pruned to match Git.", "example": "Audit trail matches commit SHA" }
+        ],
+        "flow": "PR Merged in GitHub -> Argo CD Detects New Commit -> Pulls Helm Chart -> Syncs Cluster -> Monitors Drift",
+        "securityNote": "CI runners no longer need direct admin `kubeconfig` credentials to push to Production!"
+      },
+      "hubSpoke": {
+        "title": "Push CI/CD vs. Pull GitOps (Argo CD)",
+        "concept": "Separates building container images (CI) from reconciling cluster state (CD).",
+        "hubTitle": "Push CI (Build & Scan)",
+        "hubPoints": ["Builds code & Docker image", "Runs Trivy / SonarQube scans", "Updates image tag in GitOps repo PR"],
+        "spokeTitle": "Pull CD (Argo CD)",
+        "spokePoints": ["Pulls signed manifests from inside cluster", "Detects live configuration drift 24/7", "Reverts clusters cleanly via `git revert`"],
+        "analogy": "Simple way to see it: Instead of someone shouting commands from outside, a thermostat inside the room keeps checking the blueprint temperature and adjusts continuously."
+      },
+      "resourceGroups": {
+        "title": "Argo CD Application Concepts",
+        "concept": "Core GitOps features explored in structured study labs.",
+        "table": [
+          ["Auto-Sync", "Automatically applies manifests whenever target branch updates"],
+          ["Self-Heal", "Reverts manual `kubectl edit` changes back to Git state"],
+          ["Prune", "Deletes orphaned Kubernetes objects removed from Git"],
+          ["Sync Waves", "Controls ordered startup (e.g., Namespace/CRDs before App Pods)"]
+        ],
+        "distinctionNote": "Explicitly marked as Active Study & Lab Blueprint."
+      },
+      "tables": [
+        {
+          "title": "GitOps Drift & Rollback States",
+          "headers": ["Argo CD State", "Meaning", "Engineering Action"],
+          "rows": [
+            ["Synced & Healthy", "Cluster matches Git and all pods are ready", "No action needed"],
+            ["OutOfSync", "Git changed or someone edited cluster manually", "Auto-sync or review diff"],
+            ["Degraded", "Pods failing probes or ImagePullBackOff", "Revert Git commit -> Argo syncs prior version"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Argo CD", "role": "Kubernetes GitOps controller reconciling GitHub state with live cluster deployments." },
+        { "name": "Helm", "role": "Renders clean parameterized Kubernetes manifests per environment." },
+        { "name": "GitHub", "role": "Acts as the audited, PR-protected Single Source of Truth." },
+        { "name": "Kubernetes", "role": "Target container orchestrator running workloads and health checks." }
+      ],
+      "securityDesign": {
+        "frontend": "Argo CD UI authenticated via SSO/RBAC with read-only vs. sync-admin roles.",
+        "backend": "Eliminates external CI pipelines holding long-lived cluster admin tokens.",
+        "database": "Cluster secrets managed safely via External Secrets / Key Vault references—never raw secrets in Git.",
+        "flow": "Signed PR Merge -> Read-Only Git Pull -> In-Cluster Sync -> Zero External Admin Keys"
+      },
+      "terraform": {
+        "folderTree": "gitops-repo/\n├── apps/nextops-api/\n│   ├── dev-application.yaml\n│   └── prod-application.yaml\n└── charts/microservice/\n    ├── values-dev.yaml\n    └── values-prod.yaml",
+        "commands": [
+          { "cmd": "argocd app get nextops-prod", "desc": "Inspects live Sync status, Health, and target Git revision" },
+          { "cmd": "argocd app sync nextops-prod", "desc": "Manually triggers synchronization for gated Production apps" }
+        ],
+        "moduleBenefits": ["Zero untracked cluster hotfixes", "Git commit history acts as full deployment log", "Instant commit-based rollbacks"]
+      },
+      "backend": {
+        "title": "Managing Secrets Safely in GitOps",
+        "description": "Since Git stores declarative YAML in plaintext, Kubernetes secrets are pulled from Azure Key Vault via CSI Driver or External Secrets Operator.",
+        "flow": "Git Reference Only -> External Secrets / CSI Driver -> Azure Key Vault -> Runtime Pod Mount",
+        "benefits": ["Keeps GitHub 100% free of plaintext database passwords or TLS keys."],
+        "warning": "Never commit unencrypted Kubernetes `kind: Secret` manifests into a GitOps repository."
+      },
+      "cicd": {
+        "title": "CI Updates Image Tag -> Argo CD Syncs",
+        "summary": "CI builds and scans the image, bumps `image.tag` in Git, and Argo CD handles cluster rollout cleanly.",
+        "flowAscii": "CI Build & Scan -> Push ACR -> Update values.yaml in Git -> Argo CD Pull & Sync -> Verify Healthy",
+        "stages": [
+          ["CI", "Build, Test, Security Scan, Push Image"],
+          ["GitOps PR", "Bump immutable version tag in `values-prod.yaml`"],
+          ["Argo CD Sync", "Pull manifest update & watch health probes"]
+        ],
+        "authNote": "Branch protection enforces PR review on Production overlay commits."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "automated-azure-vm-patch-management",
+    "status": "Completed",
+    "domain": "Governance & Backup",
+    "track": "Portfolio Lab · Server Operations",
+    "tag": "AZURE UPDATE MANAGER · POWERSHELL · AZURE AUTOMATION",
+    "title": "Automated Azure VM Patch Management",
+    "summary": "Centralized OS patch automation using Azure Update Manager, scheduled maintenance windows, PowerShell pre/post automation scripts, compliance reporting, and patch alert notifications across Windows & Linux VMs.",
+    "clientBenefits": [
+      "Discovers missing security and critical OS patches across all VMs centrally",
+      "Enforces controlled maintenance windows so reboots never disrupt business hours",
+      "Generates post-patch compliance reports and automated alerts automatically"
+    ],
+    "stack": ["Azure Update Manager", "PowerShell", "Azure Automation"],
+    "diagramType": "patch-mgmt",
+    "diagramImage": "/diagrams/arch-patch-management.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Manually logging into dozens of Windows and Linux VMs every month for security patches wastes engineering hours and leads to missed servers or unexpected daytime reboots. Azure Update Manager automates assessment, maintenance scheduling, and compliance visibility.",
+        "exampleTitle": "Simple Real-World Example: Monthly Security Patching Window",
+        "examplePoints": [
+          "Azure Update Manager periodically assesses all Dev and Prod VMs to detect pending critical CVEs.",
+          "Dev VMs patch automatically Tuesday night; Production VMs wait for Sunday 02:00–04:00 AM maintenance window.",
+          "Pre/post PowerShell hooks verify service health and email a compliance summary report."
+        ]
+      },
+      "architectureModel": {
+        "title": "Assess -> Pre-Check -> Windowed Patch -> Report",
+        "layers": [
+          { "name": "Assessment Layer", "layer": "Continuous Scan", "description": "Agentless-overhead Azure assessment finds outdated Windows/Linux packages.", "example": "Identifies Critical & Security KBs" },
+          { "name": "Schedule & Safety", "layer": "Maintenance Configurations", "description": "Groups Dev/QA separately from Production with controlled reboot rules.", "example": "Max 2-hour Sunday night window" },
+          { "name": "Hooks & Reporting", "layer": "PowerShell + Automation", "description": "Takes pre-patch snapshots, checks systemd/IIS post-reboot, sends reports.", "example": "Email/Teams compliance summary" }
+        ],
+        "flow": "Assess Missing Updates -> Pre-Patch Snapshot Check -> Maintenance Window Install -> Post-Patch Health & Report",
+        "securityNote": "Uses Managed Identity authentication and never stores shared VM admin credentials inside schedules."
+      },
+      "hubSpoke": {
+        "title": "Ring-Based Patch Promotion (Dev First -> Prod Later)",
+        "concept": "Never patch every server at once—test patches in Dev/QA before Production.",
+        "hubTitle": "Ring 1: Dev & QA Maintenance",
+        "hubPoints": ["Patched mid-week automatically", "Verifies kernel/runtime updates don't break apps", "Immediate reboot allowed if needed"],
+        "spokeTitle": "Ring 2: Production Maintenance",
+        "spokePoints": ["Patched weekend maintenance window", "Paired VMs staggered cleanly", "Verified against backup restore point"],
+        "analogy": "Simple way to see it: Like testing a software update on two test laptops before rolling it out to the whole company."
+      },
+      "resourceGroups": {
+        "title": "Maintenance Configuration Parameters",
+        "concept": "Controlled settings keep OS patching predictable.",
+        "table": [
+          ["Patch Classifications", "Critical & Security updates prioritized; Drivers optional"],
+          ["Reboot Setting", "`IfRequired` inside approved Maintenance Window only"],
+          ["Duration Window", "Strict 2-hour cutoff prevents spill into business hours"],
+          ["Compliance Alerts", "Notifies Ops team if any VM fails or misses patch window"]
+        ],
+        "distinctionNote": "Built on ~5 years of practical Windows/Linux server administration experience."
+      },
+      "tables": [
+        {
+          "title": "OS Coverage & Verification",
+          "headers": ["OS Fleet", "Package Source", "Post-Patch Verification"],
+          "rows": [
+            ["Windows Server", "Microsoft Update / WSUS policies", "Confirm IIS/SQL services & RDP via Bastion"],
+            ["Ubuntu / RHEL Linux", "`apt` / `dnf` security repositories", "Verify `systemctl` services & Docker restart"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "Azure Update Manager", "role": "Assesses missing updates and orchestrates Maintenance Configurations centrally." },
+        { "name": "PowerShell & Azure Automation", "role": "Runs pre/post service checks and generates clean compliance summary reports." }
+      ],
+      "securityDesign": {
+        "frontend": "No public RDP/SSH opened for patching—agents pull updates via NAT/Azure Firewall.",
+        "backend": "Update schedules governed by RBAC (`Contributor` / Maintenance Operator).",
+        "database": "Critical DB/App VMs verified with fresh Azure Backup snapshots prior to Prod patch ring.",
+        "flow": "Pre-Check Snapshot -> Staggered Ring Patch -> Health Validation -> Compliance Log"
+      },
+      "terraform": {
+        "folderTree": "patch-management/\n├── maintenance-configs.tf\n├── automation-runbooks.tf\n└── scripts/Get-PatchComplianceReport.ps1",
+        "commands": [
+          { "cmd": "az vm assess-patches --resource-group rg-prod --name vm-app-01", "desc": "Triggers an on-demand OS patch assessment" },
+          { "cmd": "az maintenance assignment list", "desc": "Lists VMs bound to scheduled maintenance windows" }
+        ],
+        "moduleBenefits": ["Zero forgotten unpatched VMs", "No surprise daytime reboots", "Clear compliance evidence for security audits"]
+      },
+      "backend": {
+        "title": "Compliance History & Alerting",
+        "description": "Every maintenance run persists installation logs into Azure Resource Graph & Log Analytics.",
+        "flow": "Patch Execution -> Resource Graph History -> Failed Job Alert",
+        "benefits": ["Instant visibility into which KBs installed and which VMs require reboot."],
+        "warning": "Always confirm recent Azure Backup restore point status before patching stateful Production servers."
+      },
+      "cicd": {
+        "title": "Maintenance Rules in Terraform",
+        "summary": "Maintenance Configurations and Resource Group assignments are maintained in Terraform.",
+        "flowAscii": "Define Maintenance Window -> Assign VM Tags/IDs -> Apply Terraform -> Verify First Assessment",
+        "stages": [
+          ["Configure", "Set UTC schedule, duration & classifications in HCL"],
+          ["Assign", "Bind Dev/Prod VMs via Dynamic Scopes"],
+          ["Monitor", "Review weekly patch compliance alerts"]
+        ],
+        "authNote": "Dynamic Scopes ensure newly provisioned Terraform VMs inherit patch policies automatically."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "self-service-devops-platform",
+    "status": "Active Study",
+    "domain": "Containers & Platform",
+    "track": "Study & Lab · Internal Developer Platform",
+    "tag": "REACT · PYTHON · TERRAFORM · AZURE API · CI/CD",
+    "title": "Self-Service DevOps Platform",
+    "summary": "Internal Developer Portal concept where developers pick approved VM sizes and environments from a React UI, triggering Python API + Terraform CI/CD provisioning, live deployment status tracking, and TTL cleanup.",
+    "clientBenefits": [
+      "Eliminates DevOps ticket bottlenecks with pre-approved infrastructure templates",
+      "Enforces safe VM SKUs, regions, and mandatory owner tags automatically",
+      "Automated TTL resource cleanup prevents forgotten sandbox VMs from wasting budget"
+    ],
+    "stack": ["React", "Python", "Terraform", "Azure API", "CI/CD"],
+    "diagramType": "self-service",
+    "diagramImage": "/diagrams/arch-self-service-idp.svg",
+    "detailedGuide": {
+      "overview": {
+        "purpose": "Every time developers wait days for DevOps engineers to manually spin up a test VM or sandbox environment, delivery slows down—or worse, teams request unrestricted portal access. A Self-Service Platform gives developers a simple web form backed by guardrailed Terraform automation.",
+        "exampleTitle": "Simple Real-World Example: 5-Minute Developer Sandbox Request",
+        "examplePoints": [
+          "A developer opens the React portal, picks `Dev Environment`, `Standard_B2ms`, and `TTL: 7 Days`.",
+          "A Python API validates limits/quotas, creates a parameterized `.tfvars` PR/dispatch, and triggers the Terraform CI/CD workflow.",
+          "The portal displays live provisioning status and automatically triggers `terraform destroy` when the 7-day TTL expires."
+        ]
+      },
+      "architectureModel": {
+        "title": "Platform Engineering Golden Path",
+        "layers": [
+          { "name": "Self-Service UI", "layer": "React Portal", "description": "Curated dropdowns (approved VM SKUs, Env, TTL, Owner Tag).", "example": "Zero raw Terraform complexity for devs" },
+          { "name": "Platform API", "layer": "Python Backend + CI/CD", "description": "Validates quotas, writes request metadata, dispatches Terraform pipeline.", "example": "FastAPI -> GitHub Actions API" },
+          { "name": "Provision & Cleanup", "layer": "Terraform + Azure API", "description": "Builds sandbox cleanly, tracks status, destroys expired TTL labs.", "example": "Automated lifecycle governance" }
+        ],
+        "flow": "Developer UI Request -> Python Guardrail Validation -> Terraform CI/CD Provision -> Status Dashboard -> Scheduled TTL Cleanup",
+        "securityNote": "Developers never need Azure Subscription Contributor rights; only the backend CI identity provisions into curated Sandbox RGs."
+      },
+      "hubSpoke": {
+        "title": "Freedom Within Guardrails (Platform Mindset)",
+        "concept": "Empowers developers to move fast while keeping cloud security, tagging, and budgets intact.",
+        "hubTitle": "Developer Experience (Speed)",
+        "hubPoints": ["Clean form: pick size, OS, environment", "No Terraform HCL expertise required", "Live provisioning progress dashboard"],
+        "spokeTitle": "Platform Guardrails (Control)",
+        "spokePoints": ["Pre-approved small VM SKUs only", "Automatic Owner & Expiry tags", "Auto-cleanup prevents idle cloud waste"],
+        "analogy": "Simple way to see it: Like booking a pre-inspected rental car through an app instead of calling a mechanic every time you need a ride."
+      },
+      "resourceGroups": {
+        "title": "Platform Lifecycle Workflow",
+        "concept": "Four automated phases manage every developer request safely.",
+        "table": [
+          ["1. Request Validation", "Checks SKU whitelist, max VMs per user, and valid TTL expiry date"],
+          ["2. Isolated State", "Assigns unique remote backend key (`sandbox-{request_id}.tfstate`)"],
+          ["3. Status Tracking", "Streams CI/CD job & Azure provisioning state back to React UI"],
+          ["4. Auto Cleanup", "Scheduled job runs `terraform destroy` once `ExpireOn` date passes"]
+        ],
+        "distinctionNote": "Active R&D Platform Engineering blueprint combining React, Python, Terraform & CI/CD."
+      },
+      "tables": [
+        {
+          "title": "Role Separation in Self-Service Platform",
+          "headers": ["Persona", "What They Control", "Access Level"],
+          "rows": [
+            ["App Developer", "Requests Dev/Test sandboxes via Portal UI", "No direct Azure infra write rights"],
+            ["Platform Engineer", "Maintains blessed Terraform modules & SKU limits", "Manages IaC templates & CI workflows"],
+            ["Cleanup Scheduler", "Destroys expired sandboxes automatically", "Scoped exclusively to Sandbox RG/state"]
+          ]
+        }
+      ],
+      "serviceRoles": [
+        { "name": "React", "role": "Delivers the simple request form and live deployment status dashboard." },
+        { "name": "Python", "role": "Runs API validation, state tracking, Azure API queries, and TTL expiration checks." },
+        { "name": "Terraform & CI/CD", "role": "Executes repeatable, security-scanned infrastructure creation and clean teardown." },
+        { "name": "Azure API", "role": "Provides live provisioning state, quota checks, and tag metadata." }
+      ],
+      "securityDesign": {
+        "frontend": "Portal authenticated via Microsoft Entra ID so requests tie cleanly to real owners.",
+        "backend": "Input allow-lists prevent arbitrary parameter injection into Terraform.",
+        "database": "Isolated per-sandbox remote state keys avoid lock contention across requests.",
+        "flow": "Entra Login -> Allowlisted Request -> Guardrailed CI/CD -> Auto-Teardown"
+      },
+      "terraform": {
+        "folderTree": "self-service-idp/\n├── portal-ui/ (React Request & Status Dashboard)\n├── platform-api/ (Python FastAPI Dispatcher)\n└── templates/sandbox-vm/ (Parameterized Terraform)",
+        "commands": [
+          { "cmd": "gh workflow run provision-sandbox.yml -f size=Standard_B2ms", "desc": "Example CI dispatch triggered cleanly by Python API" },
+          { "cmd": "terraform destroy -auto-approve -var-file=sandbox.tfvars", "desc": "Automated teardown invoked when sandbox TTL expires" }
+        ],
+        "moduleBenefits": ["Fast developer onboarding", "Zero orphaned test infrastructure", "100% policy-compliant dev environments"]
+      },
+      "backend": {
+        "title": "Per-Request Isolated State Keys",
+        "description": "Each provisioned developer sandbox gets its own Terraform state blob key so concurrent requests never block each other or corrupt shared environments.",
+        "flow": "Request ID -> State Key `sandboxes/req-104.tfstate` -> Provision -> TTL Destroy & Archive",
+        "benefits": ["Safe concurrent self-service requests with isolated blast radius."],
+        "warning": "TTL auto-cleanup must exclude long-lived Staging or Production Resource Groups completely."
+      },
+      "cicd": {
+        "title": "Request-to-Teardown Automation",
+        "summary": "API triggers CI/CD creation pipelines on request and destruction pipelines on TTL expiry.",
+        "flowAscii": "UI Submit -> API Dispatch -> Terraform Plan/Apply -> Live Status Update -> TTL Expiry -> Auto Destroy",
+        "stages": [
+          ["Request", "Dev submits form -> Python triggers CI"],
+          ["Provision", "Terraform creates tagged sandbox in Azure"],
+          ["TTL Cleanup", "Daily cron triggers destroy on expired requests"]
+        ],
+        "authNote": "Pipeline authenticates using dedicated Sandbox OIDC identity—completely isolated from Production subscriptions."
+      }
+    },
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  }
+]

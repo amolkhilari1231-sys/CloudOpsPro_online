@@ -1,0 +1,10 @@
+services:
+  cloudopspro:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cloudopspro:latest
+    container_name: cloudopspro-web
+    ports:
+      - "8085:80"
+    restart: unless-stopped

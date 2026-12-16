@@ -1,0 +1,718 @@
+[
+  {
+    "id": "az-resource-group-vnet-subnets",
+    "title": "Azure Resource Group, VNet & Subnet Segmentation",
+    "category": "Azure",
+    "track": "Hands-On Practice",
+    "objective": "Establish logical resource boundaries and CIDR-planned Virtual Network subnets for multi-tier workloads.",
+    "useCase": "Separating frontend, backend, database, and management subnets cleanly before deploying compute or gateways.",
+    "architectureDiagramId": "landing-zone",
+    "technologies": ["Microsoft Azure", "Resource Groups", "Virtual Network", "Subnets", "Azure CLI", "Terraform"],
+    "prerequisites": [
+      "Active Azure subscription and Az CLI login",
+      "Non-overlapping CIDR plan (e.g., 10.10.0.0/16 divided into /24 subnets)"
+    ],
+    "steps": [
+      "Create environment-scoped Resource Groups with governance tags (env, owner, managedBy).",
+      "Provision a Virtual Network with /16 address space in the target Azure region.",
+      "Carve dedicated subnets for AzureBastionSubnet, AppGatewaySubnet, Frontend, Backend, and Database tiers.",
+      "Verify effective address allocation and subnet associations."
+    ],
+    "commands": [
+      "az group create --name rg-cloudops-prod --location centralindia",
+      "az network vnet create -g rg-cloudops-prod -n vnet-prod --address-prefix 10.10.0.0/16 --subnet-name snet-frontend --subnet-prefix 10.10.1.0/24",
+      "az network vnet subnet list -g rg-cloudops-prod --vnet-name vnet-prod -o table"
+    ],
+    "configFiles": [
+      {
+        "filename": "network-core.tf",
+        "language": "hcl",
+        "content": "resource \"azurerm_resource_group\" \"core\" {\n  name     = \"rg-cloudops-${var.env}\"\n  location = var.location\n}\n\nresource \"azurerm_virtual_network\" \"main\" {\n  name                = \"vnet-${var.env}\"\n  location            = azurerm_resource_group.core.location\n  resource_group_name = azurerm_resource_group.core.name\n  address_space       = [\"10.10.0.0/16\"]\n}"
+      }
+    ],
+    "troubleshooting": [
+      "Subnet creation fails if CIDR overlaps another subnet or exceeds VNet range — verify prefix math first.",
+      "AzureBastionSubnet requires exact naming and minimum /26 mask."
+    ],
+    "challenges": "Preventing CIDR exhaustion when later adding gateway or firewall subnets.",
+    "solution": "Reserved contiguous /24 and /26 blocks upfront inside a documented IPAM table.",
+    "finalResult": "Cleanly segmented Resource Groups and VNet/Subnets ready for NSG and gateway attachment.",
+    "keyLearnings": [
+      "Always reserve dedicated subnets for AzureFirewallSubnet and AzureBastionSubnet early.",
+      "Standardized naming and tags simplify cost tracking and teardown."
+    ],
+    "screenshots": [
+      "Azure Portal Resource Group & VNet Address Space view showing non-overlapping /24 subnets",
+      "Terraform plan output confirming Resource Group and Subnet dependencies"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "az-nsg-firewall-nat-gateway",
+    "title": "NSG Security, Azure Firewall & NAT Gateway Configuration",
+    "category": "Azure",
+    "track": "Hands-On Lab",
+    "objective": "Enforce east-west and north-south network filtering using NSGs, centralized Azure Firewall, and predictable NAT Gateway egress.",
+    "useCase": "Controlling inbound/outbound traffic across 3-tier workloads without assigning public IPs to backend VMs.",
+    "architectureDiagramId": "landing-zone",
+    "technologies": ["Network Security Groups", "Azure Firewall", "NAT Gateway", "Route Tables (UDR)", "Public IP"],
+    "prerequisites": [
+      "Segmented VNet with AzureFirewallSubnet (/26) and workload subnets",
+      "Defined port matrix for Frontend (80/443), Backend (8080), and Database (5432/1433)"
+    ],
+    "steps": [
+      "Create subnet-level Network Security Groups with least-privilege allow rules and explicit deny fallbacks.",
+      "Deploy Azure Firewall with a Firewall Policy governing FQDN and network egress rules.",
+      "Provision a NAT Gateway with a static Public IP and attach it to private workload subnets for stable SNAT.",
+      "Associate Route Tables (UDRs) to route cross-spoke or inspected traffic through the Firewall private IP."
+    ],
+    "commands": [
+      "az network nsg rule create -g rg-cloudops-prod --nsg-name nsg-backend -n AllowFrontendOnly --priority 100 --source-address-prefixes 10.10.1.0/24 --destination-port-ranges 8080 --access Allow --protocol Tcp",
+      "az network nat gateway create -g rg-cloudops-prod -n nat-prod --public-ip-addresses pip-nat-prod"
+    ],
+    "configFiles": [
+      {
+        "filename": "nsg-backend.tf",
+        "language": "hcl",
+        "content": "resource \"azurerm_network_security_group\" \"backend\" {\n  name                = \"nsg-backend-${var.env}\"\n  location            = var.location\n  resource_group_name = var.rg_name\n\n  security_rule {\n    name                       = \"Allow-Frontend-To-API\"\n    priority                   = 100\n    direction                  = \"Inbound\"\n    access                     = \"Allow\"\n    protocol                   = \"Tcp\"\n    source_port_range          = \"*\"\n    destination_port_range     = \"8080\"\n    source_address_prefix      = \"10.10.1.0/24\"\n    destination_address_prefix = \"10.10.2.0/24\"\n  }\n}"
+      }
+    ],
+    "troubleshooting": [
+      "If backend VMs fail apt/package updates, verify NAT Gateway or Firewall application rules allow HTTPS (443) outbound.",
+      "Check Effective Security Rules on the NIC when traffic is unexpectedly dropped."
+    ],
+    "challenges": "Avoiding asymmetric routing when both Application Gateway and Firewall UDRs exist in the same VNet.",
+    "solution": "Kept Application Gateway subnet free of 0.0.0.0/0 Firewall UDRs while inspecting backend/outbound paths properly.",
+    "finalResult": "Zero-public-IP backend/database subnets with deterministic outbound IP and strict tier isolation.",
+    "keyLearnings": [
+      "NAT Gateway eliminates outbound SNAT port exhaustion for private subnets.",
+      "Azure Network Watcher IP Flow Verify quickly confirms NSG rule evaluation."
+    ],
+    "screenshots": [
+      "NSG Effective Rules table verifying Frontend -> Backend -> Database isolation",
+      "Azure Firewall Policy rule collection view & NAT Gateway subnet association"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "az-app-gateway-bastion-vm-storage",
+    "title": "Application Gateway, Azure Bastion, VMs & Storage Provisioning",
+    "category": "Azure",
+    "track": "Hands-On Practice",
+    "objective": "Deploy Layer-7 ingress with Application Gateway, secure browser-based admin access with Azure Bastion, compute VMs, and Storage Accounts.",
+    "useCase": "Hosting web/API workloads on private Azure VMs without exposing SSH/RDP to the public internet.",
+    "architectureDiagramId": "landing-zone",
+    "technologies": ["Application Gateway", "Azure Bastion", "Azure Virtual Machines", "Azure Storage Account", "Managed Disks"],
+    "prerequisites": [
+      "Dedicated subnets for AppGatewaySubnet and AzureBastionSubnet",
+      "SSH public key pair for Linux VM provisioning"
+    ],
+    "steps": [
+      "Provision an Azure Storage Account with TLS 1.2+, HTTPS-only traffic, and disabled public blob access.",
+      "Deploy Application Gateway with frontend public IP, backend pool pointing to frontend VMs, HTTP settings, and health probe.",
+      "Provision Azure Bastion inside AzureBastionSubnet so admins connect via Azure Portal over TLS.",
+      "Deploy Linux/Windows VMs without public IPs inside workload subnets and validate health probes."
+    ],
+    "commands": [
+      "az storage account create -g rg-cloudops-prod -n stcloudopsdata01 --sku Standard_LRS --min-tls-version TLS1_2 --allow-blob-public-access false",
+      "az network bastion ssh --name bas-prod -g rg-cloudops-prod --target-resource-id <vm-id> --auth-type ssh-key --username azureuser --ssh-key ~/.ssh/id_ed25519"
+    ],
+    "configFiles": [
+      {
+        "filename": "storage-and-vm.tf",
+        "language": "hcl",
+        "content": "resource \"azurerm_storage_account\" \"app\" {\n  name                     = \"stcloudopsapp${var.suffix}\"\n  resource_group_name      = var.rg_name\n  location                 = var.location\n  account_tier             = \"Standard\"\n  account_replication_type = \"LRS\"\n  min_tls_version          = \"TLS1_2\"\n  allow_nested_items_to_be_public = false\n}"
+      }
+    ],
+    "troubleshooting": [
+      "Application Gateway backend health shows Unhealthy if VM NSG blocks GatewayManager (ports 65200-65535) or probe path.",
+      "Bastion fails to connect if NSG on target VM subnet blocks SSH/RDP from AzureBastionSubnet CIDR."
+    ],
+    "challenges": "Ensuring Application Gateway health probes stayed green after locking down VM subnet NSGs.",
+    "solution": "Added explicit NSG rule allowing AzureGatewayManager service tag on ports 65200-65535 and HTTP probe traffic from AppGatewaySubnet.",
+    "finalResult": "Healthy Layer-7 Application Gateway routing to private VMs administered securely over Azure Bastion.",
+    "keyLearnings": [
+      "Always inspect Application Gateway Backend Health diagnostics first when debugging 502 errors.",
+      "Bastion removes the operational risk of exposed port 22/3389 on public IPs."
+    ],
+    "screenshots": [
+      "Application Gateway Backend Health showing Healthy status across pool members",
+      "Azure Bastion browser SSH session connected to private Linux VM"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "az-hub-spoke-landing-zone-3tier",
+    "title": "Azure Landing Zone: Hub-and-Spoke 3-Tier Connectivity & App Deployment",
+    "category": "Azure",
+    "track": "Personal Project / Lab",
+    "objective": "Unify Hub-and-Spoke networking with a Frontend, Backend, and Database 3-tier topology and deploy a working multi-tier application.",
+    "useCase": "Enterprise-style isolated environment where shared security/admin tooling sits in the Hub and application tiers sit in peered Spokes.",
+    "architectureDiagramId": "landing-zone",
+    "technologies": ["Azure Landing Zone", "Hub & Spoke", "VNet Peering", "3-Tier Architecture", "Application Gateway", "Terraform"],
+    "prerequisites": [
+      "Hub VNet (Bastion, Firewall) and Spoke VNet (Frontend, Backend, Database)",
+      "Application tier binaries/containers ready for deployment"
+    ],
+    "steps": [
+      "Establish bidirectional VNet peering between Hub and Spoke VNets with gateway transit options configured.",
+      "Deploy Frontend web tier behind Application Gateway, Backend API tier, and isolated Database tier.",
+      "Configure private DNS/internal endpoints and verify Frontend -> Backend -> Database connectivity.",
+      "Test end-to-end HTTP request flow from browser through Application Gateway down to database persistence."
+    ],
+    "commands": [
+      "az network vnet peering create -g rg-hub -n hub-to-spoke --vnet-name vnet-hub --remote-vnet vnet-spoke --allow-vnet-access --allow-forwarded-traffic",
+      "curl -sS http://<app-gateway-public-ip>/api/health"
+    ],
+    "configFiles": [
+      {
+        "filename": "peering.tf",
+        "language": "hcl",
+        "content": "resource \"azurerm_virtual_network_peering\" \"hub_to_spoke\" {\n  name                      = \"peer-hub-to-spoke\"\n  resource_group_name       = var.hub_rg\n  virtual_network_name      = var.hub_vnet_name\n  remote_virtual_network_id = var.spoke_vnet_id\n  allow_forwarded_traffic   = true\n}"
+      }
+    ],
+    "troubleshooting": [
+      "VNet peering status must show Connected on both sides; single-sided peering silently drops packets.",
+      "Verify DNS resolution between Frontend and Backend tiers when using internal IPs or Private DNS."
+    ],
+    "challenges": "Validating multi-hop connectivity across peered VNets and tier-specific NSGs simultaneously.",
+    "solution": "Used step-by-step curl/nc connectivity probes from Bastion -> Frontend -> Backend -> Database to isolate each hop.",
+    "finalResult": "Fully connected Hub-and-Spoke 3-tier Azure Landing Zone serving end-to-end application requests.",
+    "keyLearnings": [
+      "Bidirectional peering + UDRs + NSGs must all align for traffic to flow across tiers.",
+      "Modularizing each tier makes spinning up Preprod/Prod replicas straightforward."
+    ],
+    "screenshots": [
+      "Hub-and-Spoke Topology map showing peered VNets and 3-tier workload isolation",
+      "End-to-end API health response verified through Application Gateway"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "tf-modules-variables-tfvars",
+    "title": "Reusable Terraform Root & Child Modules with Variables & tfvars",
+    "category": "Terraform",
+    "track": "Hands-On Practice",
+    "objective": "Eliminate duplicate HCL by structuring composable child modules invoked cleanly from environment root modules.",
+    "useCase": "Deploying identical Preprod and Production Azure topologies with environment-specific sizing and CIDRs.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["Terraform", "Root & Child Modules", "HCL", "variables.tf", "outputs.tf", "tfvars"],
+    "prerequisites": [
+      "Terraform >= 1.6 installed",
+      "Consistent module directory layout (modules/ + environments/)"
+    ],
+    "steps": [
+      "Design focused child modules (`network`, `nsg`, `compute`, `storage`) with strict input variable types and validation blocks.",
+      "Expose clear `outputs.tf` values (IDs, subnet maps, private IPs) to wire modules together cleanly.",
+      "Create root compositions referencing child modules and pass environment values via `preprod.tfvars` and `prod.tfvars`.",
+      "Run `terraform fmt`, `terraform validate`, and `terraform plan -var-file=...` per environment."
+    ],
+    "commands": [
+      "terraform init",
+      "terraform validate",
+      "terraform plan -var-file=\"envs/preprod.tfvars\" -out=preprod.tfplan"
+    ],
+    "configFiles": [
+      {
+        "filename": "modules/vnet/variables.tf",
+        "language": "hcl",
+        "content": "variable \"vnet_name\" { type = string }\nvariable \"address_space\" { type = list(string) }\nvariable \"subnets\" {\n  type = map(object({ address_prefixes = list(string) }))\n}"
+      }
+    ],
+    "troubleshooting": [
+      "Missing module outputs cause downstream resource references to fail during plan — verify `outputs.tf` exports.",
+      "Use `for_each` over maps instead of `count` on lists to avoid index-shift resource recreation."
+    ],
+    "challenges": "Preventing unintended resource destruction when adding a new subnet to an existing list.",
+    "solution": "Refactored subnet loops from `count` to `for_each` keyed by logical subnet name.",
+    "finalResult": "DRY, reusable Terraform module repository supporting multi-environment provisioning via `.tfvars`.",
+    "keyLearnings": [
+      "`for_each` with map keys makes infrastructure state resilient to additions/removals.",
+      "Variable validation blocks catch invalid SKUs or CIDRs before Azure API calls."
+    ],
+    "screenshots": [
+      "Repository tree showing clean separation between modules/ and environments/",
+      "Clean terraform plan diff driven by preprod.tfvars"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "tf-remote-state-blob-versioning",
+    "title": "Terraform State Management, Azure Storage Backend & Blob Versioning",
+    "category": "Terraform",
+    "track": "Hands-On Practice",
+    "objective": "Store Terraform state securely in Azure Blob Storage with lease locking, encryption, and Blob Versioning recovery.",
+    "useCase": "Enabling safe collaboration between local runs and CI/CD pipelines without state corruption or state drift.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["Terraform State", "azurerm Backend", "Azure Storage Account", "Blob Versioning", "State Locking"],
+    "prerequisites": [
+      "Dedicated Azure Storage Account and private blob container `tfstate`",
+      "Blob Versioning and Soft Delete enabled on the Storage Account"
+    ],
+    "steps": [
+      "Provision the state Storage Account with Blob Versioning enabled for automatic point-in-time state snapshots.",
+      "Configure `backend \"azurerm\"` block with distinct state keys per environment (`preprod.tfstate`, `prod.tfstate`).",
+      "Verify automatic Azure Blob lease acquisition during `terraform plan` and `terraform apply`.",
+      "Practice state inspection (`terraform state list/show`) and safe state recovery using blob versions."
+    ],
+    "commands": [
+      "az storage account blob-service-properties update --account-name stcloudopstfstate -g rg-tfstate --enable-versioning true",
+      "terraform init -reconfigure",
+      "terraform state list"
+    ],
+    "configFiles": [
+      {
+        "filename": "backend.tf",
+        "language": "hcl",
+        "content": "terraform {\n  backend \"azurerm\" {\n    resource_group_name  = \"rg-tfstate-mgmt\"\n    storage_account_name = \"stcloudopstfstate\"\n    container_name       = \"tfstate\"\n    key                  = \"landing-zone/prod.tfstate\"\n  }\n}"
+      }
+    ],
+    "troubleshooting": [
+      "If a cancelled run leaves a stale blob lease, inspect the lock ID before using `terraform force-unlock <LOCK_ID>`.",
+      "Never commit `.terraform/` or local `.tfstate` backup files to Git."
+    ],
+    "challenges": "Recovering cleanly from an interrupted apply without losing track of already-provisioned Azure resources.",
+    "solution": "Used Blob Versioning history + `terraform refresh` / `terraform import` checks to reconcile state safely.",
+    "finalResult": "Locked, versioned remote state backend supporting multi-environment Terraform automation.",
+    "keyLearnings": [
+      "Blob Versioning provides instant rollback protection for critical `.tfstate` JSON files.",
+      "Separate state keys per environment drastically reduce blast radius."
+    ],
+    "screenshots": [
+      "Azure Storage container showing versioned tfstate blobs and active lease status",
+      "Successful backend initialization output in terminal"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "tf-validation-scanning-cicd",
+    "title": "Terraform Provisioning, Validation, Security Scanning & CI/CD Automation",
+    "category": "Terraform",
+    "track": "Hands-On Lab",
+    "objective": "Automate Terraform formatting, validation, security scanning, plan previews, and apply stages via CI/CD.",
+    "useCase": "Ensuring every infrastructure change passes peer review, static scans, and automated plan inspection before reaching Azure.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["Terraform", "GitHub Actions", "Azure DevOps", "tfsec", "TFLint", "CI/CD"],
+    "prerequisites": [
+      "Remote azurerm backend configured",
+      "CI/CD identity authenticated to Azure subscription"
+    ],
+    "steps": [
+      "Run `terraform fmt -check` and `terraform validate` on every pull request.",
+      "Execute `tflint` and `tfsec` against all root and child modules.",
+      "Generate and publish `terraform plan` summary onto pull requests for reviewer sign-off.",
+      "Trigger `terraform apply` automatically on Preprod merge and gated approval on Production."
+    ],
+    "commands": [
+      "terraform fmt -check -recursive",
+      "tflint --recursive",
+      "tfsec . --minimum-severity HIGH"
+    ],
+    "configFiles": [
+      {
+        "filename": ".tflint.hcl",
+        "language": "hcl",
+        "content": "plugin \"azurerm\" {\n  enabled = true\n  version = \"0.27.0\"\n  source  = \"github.com/terraform-linters/tflint-ruleset-azurerm\"\n}"
+      }
+    ],
+    "troubleshooting": [
+      "Pin provider and TFLint plugin versions in `.terraform.lock.hcl` and `.tflint.hcl` to avoid unexpected CI breaks.",
+      "Ensure `terraform init -backend=false` is used for lint-only PRs if secrets aren't exposed to forks."
+    ],
+    "challenges": "Keeping PR feedback fast when scanning multi-module Terraform repositories.",
+    "solution": "Cached Terraform providers and TFLint plugins in CI runners and ran lint/security checks in parallel.",
+    "finalResult": "Automated Terraform delivery pipeline catching misconfigurations before Azure provisioning.",
+    "keyLearnings": [
+      "Automated PR plan inspection eliminates manual guesswork during infrastructure reviews.",
+      "Locking `.terraform.lock.hcl` ensures deterministic provider behavior across local and CI."
+    ],
+    "screenshots": [
+      "GitHub Actions PR check summary displaying fmt, validate, TFLint, and tfsec pass status",
+      "CI/CD terraform apply execution log provisioning Azure resources"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "cicd-ado-github-actions-branching",
+    "title": "Azure DevOps & GitHub Actions Pipelines, Branching & Preprod/Prod Releases",
+    "category": "CI/CD",
+    "track": "Hands-On Practice",
+    "objective": "Implement structured Git branching and multi-stage Azure DevOps & GitHub Actions pipelines for Preprod and Production deployments.",
+    "useCase": "Standardizing how application and infrastructure code move safely from feature branches to Preprod and Production.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["Azure DevOps YAML", "GitHub Actions", "Git Branching", "Preprod & Prod Environments", "Approval Gates"],
+    "prerequisites": [
+      "Protected `preprod` and `main` branches with PR review rules",
+      "Environment scopes defined in GitHub Actions / Azure DevOps"
+    ],
+    "steps": [
+      "Establish Git branching flow (`feature/*` -> PR -> `preprod` -> `main`) with branch protection.",
+      "Author multi-stage YAML pipelines separating Build/Validate, Preprod Deploy, and Production Deploy.",
+      "Configure Environment-specific variable groups, `.tfvars`, and manual approval gates before Production.",
+      "Verify artifact promotion and repeatable release execution across both platforms."
+    ],
+    "commands": [
+      "git checkout -b feature/vnet-nat-gateway",
+      "git push -u origin feature/vnet-nat-gateway",
+      "gh pr create --base preprod --title \"feat: add NAT gateway module\""
+    ],
+    "configFiles": [
+      {
+        "filename": "azure-pipelines.yml",
+        "language": "yaml",
+        "content": "trigger:\n  branches:\n    include: [preprod, main]\n\nstages:\n  - stage: Validate\n    jobs:\n      - job: LintAndPlan\n        pool: { vmImage: ubuntu-latest }\n        steps:\n          - script: terraform fmt -check -recursive\n  - stage: DeployPreprod\n    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/preprod'))\n    jobs:\n      - deployment: Preprod\n        environment: preprod"
+      }
+    ],
+    "troubleshooting": [
+      "Pipeline fails to fetch Azure credentials if Service Connection / OIDC subject claim mismatches branch name.",
+      "Ensure environment approval timeouts are set reasonably so stale plans are re-generated before Production apply."
+    ],
+    "challenges": "Maintaining consistent deployment logic across both Azure DevOps and GitHub Actions workflows.",
+    "solution": "Kept core build, validation, and Terraform scripts inside versioned shell/Makefile targets invoked by thin YAML wrappers.",
+    "finalResult": "Predictable, branch-driven Preprod and Production CI/CD pipelines with gated releases.",
+    "keyLearnings": [
+      "Thin YAML calling modular scripts keeps pipelines portable between Azure DevOps and GitHub Actions.",
+      "Strict branch protection + PR checks prevent unreviewed changes from reaching Production."
+    ],
+    "screenshots": [
+      "Multi-stage Azure DevOps / GitHub Actions pipeline graph showing Validate -> Preprod -> Prod Approval",
+      "Environment deployment history with audit trail"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "devsecops-tfsec-tflint-trivy",
+    "title": "Infrastructure & Container Security Scanning (tfsec, TFLint, Trivy)",
+    "category": "DevSecOps",
+    "track": "Hands-On Lab",
+    "objective": "Detect IaC misconfigurations, provider errors, and container image CVEs automatically inside CI pipelines.",
+    "useCase": "Blocking insecure NSG 0.0.0.0/0 rules, unencrypted storage, or critical container vulnerabilities prior to deployment.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["tfsec", "TFLint", "Trivy", "SARIF Reports", "GitHub Actions"],
+    "prerequisites": [
+      "Terraform modules and/or Dockerfiles in repository",
+      "CI runner with tool binaries or official Actions"
+    ],
+    "steps": [
+      "Run `tflint` with the `azurerm` ruleset to validate Azure resource schemas, SKUs, and naming conventions.",
+      "Run `tfsec` to identify Azure security posture gaps (TLS versions, open ports, public access flags).",
+      "Run `trivy config` for IaC checks and `trivy image` on built Docker images for OS/library CVEs.",
+      "Configure pipeline exit codes to fail builds on CRITICAL/HIGH findings."
+    ],
+    "commands": [
+      "tflint --init && tflint --recursive",
+      "tfsec . --format compact",
+      "trivy image --severity HIGH,CRITICAL --exit-code 1 cloudopspro-web:v1"
+    ],
+    "configFiles": [
+      {
+        "filename": ".trivyignore",
+        "language": "yaml",
+        "content": "# Documented exceptions only when mitigated by upstream controls\n# Example: AVD-AZU-0040 (mitigated via Private Endpoint)"
+      }
+    ],
+    "troubleshooting": [
+      "First `tflint` run fails if `tflint --init` wasn't executed to download the Azure ruleset plugin.",
+      "Trivy DB downloads can be cached in CI to speed up repeated pipeline runs."
+    ],
+    "challenges": "Balancing strict security enforcement with actionable, non-noisy developer feedback.",
+    "solution": "Uploaded SARIF results directly to GitHub Security tab while blocking merges only on verified HIGH/CRITICAL issues.",
+    "finalResult": "Automated security baseline gating both Terraform IaC and Docker container artifacts.",
+    "keyLearnings": [
+      "TFLint catches Azure-specific mistakes (`azurerm` SKUs/locations) that generic `terraform validate` misses.",
+      "Combining Trivy and tfsec covers both infrastructure posture and runtime image CVEs."
+    ],
+    "screenshots": [
+      "Trivy vulnerability & misconfiguration table output",
+      "tfsec & TFLint clean pass summary in CI logs"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "devsecops-trufflehog-superlinter-terratest",
+    "title": "Secret Detection, Code Quality & Infra Testing (TruffleHog, Super-Linter, Terratest)",
+    "category": "DevSecOps",
+    "track": "Hands-On Lab",
+    "objective": "Prevent leaked secrets, enforce multi-language code quality, and verify provisioned Terraform modules with Go-based Terratest.",
+    "useCase": "Ensuring clean commit history, consistent YAML/HCL/Shell formatting, and verified live Azure infrastructure behavior.",
+    "architectureDiagramId": "pipeline",
+    "technologies": ["TruffleHog", "Super-Linter", "Terratest (Go)", "Pre-commit", "Automated Testing"],
+    "prerequisites": [
+      "Full Git history checkout (`fetch-depth: 0`) for secret scanning",
+      "Go runtime installed for executing Terratest suites in sandbox subscription"
+    ],
+    "steps": [
+      "Integrate TruffleHog on PRs and pushes to scan diffs and commit history for exposed keys/tokens.",
+      "Configure GitHub Super-Linter to validate YAML, JSON, Terraform, Dockerfile, and Bash scripts.",
+      "Write Go Terratest cases that run `terraform init/apply`, assert output values/HTTP endpoints, and clean up via `defer terraform.Destroy`."
+    ],
+    "commands": [
+      "trufflehog git file://. --only-verified",
+      "go test -v -timeout 30m ./test/vnet_module_test.go"
+    ],
+    "configFiles": [
+      {
+        "filename": "test/vnet_module_test.go",
+        "language": "go",
+        "content": "package test\nimport (\n  \"testing\"\n  \"github.com/gruntwork-io/terratest/modules/terraform\"\n  \"github.com/stretchr/testify/assert\"\n)\nfunc TestVnetModule(t *testing.T) {\n  opts := &terraform.Options{ TerraformDir: \"../examples/vnet\" }\n  defer terraform.Destroy(t, opts)\n  terraform.InitAndApply(t, opts)\n  vnetId := terraform.Output(t, opts, \"vnet_id\")\n  assert.NotEmpty(t, vnetId)\n}"
+      }
+    ],
+    "troubleshooting": [
+      "TruffleHog requires `fetch-depth: 0` in checkout actions; shallow clones miss historical commits.",
+      "Always pair `defer terraform.Destroy` in Terratest with unique test suffixes to avoid orphaned sandbox resources."
+    ],
+    "challenges": "Preventing long Terratest runs from slowing down every minor documentation PR.",
+    "solution": "Ran TruffleHog and Super-Linter on every PR, and triggered Terratest specifically when `modules/**` files changed.",
+    "finalResult": "End-to-end DevSecOps coverage from commit secret hygiene to live module integration testing.",
+    "keyLearnings": [
+      "Secret scanning must run before merge so credentials never enter main history.",
+      "Terratest validates real Azure API behavior that static linters cannot verify."
+    ],
+    "screenshots": [
+      "Super-Linter multi-language pass check summary",
+      "Terratest Go test output showing apply, output assertion, and clean destroy"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "docker-desktop-dockerfile-nginx",
+    "title": "Docker Desktop, Dockerfile Authoring, Image Build & Nginx Containerization",
+    "category": "Docker",
+    "track": "Hands-On Practice",
+    "objective": "Package applications into optimized Docker images with clean port mapping and Nginx static/proxy serving.",
+    "useCase": "Eliminating 'works on my machine' issues by containerizing web apps locally in Docker Desktop before cloud deployment.",
+    "architectureDiagramId": "docker-vm",
+    "technologies": ["Docker Desktop", "Dockerfile", "Nginx", "Multi-stage Builds", "Port Mapping"],
+    "prerequisites": [
+      "Docker Desktop running locally",
+      "Application source code and custom `nginx.conf`"
+    ],
+    "steps": [
+      "Author a `.dockerignore` file to exclude `node_modules`, `.git`, and local `.env` files from build context.",
+      "Write a multi-stage Dockerfile building the frontend bundle and serving it via `nginx:1.27-alpine`.",
+      "Build the tagged image (`docker build`) and run it locally with port mapping (`-p 8080:80`).",
+      "Inspect container logs and verify HTTP response in the browser."
+    ],
+    "commands": [
+      "docker build -t cloudopspro-app:1.0 .",
+      "docker run -d --name web-local -p 8080:80 cloudopspro-app:1.0",
+      "docker ps && docker logs web-local"
+    ],
+    "configFiles": [
+      {
+        "filename": "nginx.conf",
+        "language": "nginx",
+        "content": "server {\n  listen 80;\n  server_name _;\n  root /usr/share/nginx/html;\n  index index.html;\n  location / {\n    try_files $uri $uri/ /index.html;\n  }\n}"
+      }
+    ],
+    "troubleshooting": [
+      "If localhost:8080 refuses connections, check `docker ps` port bindings and verify Nginx listens on 0.0.0.0:80.",
+      "Always include `.dockerignore` to keep image build context fast and avoid leaking local secrets."
+    ],
+    "challenges": "Reducing bloated single-stage Node image size (~1GB) down to a lean production runtime.",
+    "solution": "Switched to a two-stage build copying only `/app/dist` into `nginx:1.27-alpine`.",
+    "finalResult": "Lightweight, fast-starting Nginx Docker image verified locally via Docker Desktop.",
+    "keyLearnings": [
+      "Multi-stage Dockerfiles drastically cut image size and remove build-time compilers from runtime containers.",
+      "Explicit port mapping `-p host:container` cleanly isolates internal container ports."
+    ],
+    "screenshots": [
+      "Docker Desktop container dashboard showing running Nginx container on port 8080",
+      "Browser view rendering the containerized application cleanly"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "docker-deploy-azure-linux-vm",
+    "title": "Docker Deployment on Azure Linux VM & Browser Access Verification",
+    "category": "Docker",
+    "track": "Personal Project / Lab",
+    "objective": "Provision an Azure Linux VM, install Docker Engine, deploy the containerized app, and verify live browser access.",
+    "useCase": "Running containerized web services cost-effectively on Azure Linux VMs with reproducible startup and firewall rules.",
+    "architectureDiagramId": "docker-vm",
+    "technologies": ["Azure Linux VM", "Docker Engine", "Nginx Container", "Azure NSG", "SSH / Bastion"],
+    "prerequisites": [
+      "Ubuntu Linux VM deployed in Azure with NSG allowing HTTP (80/443)",
+      "Tested Dockerfile or container image ready to deploy"
+    ],
+    "steps": [
+      "Connect to the Azure Linux VM and install Docker Engine + Docker Compose plugin.",
+      "Configure user permissions (`usermod -aG docker`) and verify `docker info`.",
+      "Build or pull the application image and run it detached with `--restart unless-stopped -p 80:80`.",
+      "Confirm Azure NSG inbound port 80 rule and access the application via public IP/DNS in a browser."
+    ],
+    "commands": [
+      "sudo apt-get update && sudo apt-get install -y docker.io",
+      "sudo systemctl enable --now docker",
+      "docker run -d --name cloudopspro-web --restart unless-stopped -p 80:80 cloudopspro-app:1.0",
+      "curl -I http://localhost"
+    ],
+    "configFiles": [
+      {
+        "filename": "docker-compose.yml",
+        "language": "yaml",
+        "content": "services:\n  web:\n    image: cloudopspro-app:1.0\n    container_name: cloudopspro-web\n    restart: unless-stopped\n    ports:\n      - \"80:80\""
+      }
+    ],
+    "troubleshooting": [
+      "If curl works on localhost inside the VM but browser times out externally, check both Azure NSG inbound rules and OS firewall (`ufw status`).",
+      "Check `docker logs` if container exits immediately due to port 80 conflict or invalid Nginx syntax."
+    ],
+    "challenges": "Ensuring the containerized app stayed online automatically after VM reboots or OS patching.",
+    "solution": "Enabled `docker.service` via systemd and configured `--restart unless-stopped` in Docker Compose.",
+    "finalResult": "Containerized Nginx application running reliably on an Azure Linux VM and accessible from any browser.",
+    "keyLearnings": [
+      "Cloud NSG rules and Linux host firewall rules (`ufw`/`iptables`) must both permit target ports.",
+      "Docker Compose files document runtime flags cleanly compared to long ad-hoc `docker run` commands."
+    ],
+    "screenshots": [
+      "SSH terminal on Azure Ubuntu VM showing `docker ps` healthy container",
+      "Browser tab loading the hosted CloudOpsPro app over the Azure VM endpoint"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "sysadmin-linux-windows-server",
+    "title": "Linux & Windows Server Administration Operations",
+    "category": "Linux & K8s",
+    "track": "Hands-On Practice",
+    "objective": "Maintain secure, reliable Linux and Windows Server hosts supporting web, database, and CI/CD workloads.",
+    "useCase": "Day-to-day infrastructure operations: service troubleshooting, patching, user permissions, storage, and network diagnostics.",
+    "architectureDiagramId": "docker-vm",
+    "technologies": ["Ubuntu/RHEL Linux", "Windows Server", "systemd", "SSH", "PowerShell", "IIS / Networking"],
+    "prerequisites": [
+      "Administrative access via SSH (Linux) or RDP/Bastion (Windows Server)",
+      "Baseline monitoring and log paths"
+    ],
+    "steps": [
+      "Manage Linux daemons (`systemctl status/restart`, `journalctl -u`) and inspect disk/CPU/memory (`df -h`, `lsblk`, `htop`, `ss -tulpn`).",
+      "Harden Linux SSH (`PasswordAuthentication no`, key-based auth) and configure `ufw` firewall rules.",
+      "Administer Windows Server roles, Event Viewer diagnostics, IIS bindings, Windows Firewall rules, and PowerShell automation scripts.",
+      "Automate routine log checks, service health verification, and scheduled maintenance."
+    ],
+    "commands": [
+      "sudo systemctl status nginx --no-pager && sudo journalctl -u nginx -n 40",
+      "ss -tulpn | grep -E ':80|:443|:22'",
+      "Get-Service | Where-Object {$_.Status -eq 'Running'} | Select-Object -First 15"
+    ],
+    "configFiles": [
+      {
+        "filename": "health-check.sh",
+        "language": "bash",
+        "content": "#!/usr/bin/env bash\nset -euo pipefail\ndf -h /\nsystemctl is-active docker\ncurl -fsS http://localhost:80 >/dev/null && echo \"Web OK\""
+      }
+    ],
+    "troubleshooting": [
+      "Disk full issues on `/var/log` or Docker overlay2 — inspect with `du -sh /var/*` and `docker system df`.",
+      "Port binding failures on Windows/Linux — identify conflicting PIDs using `ss -tulpn` or `netstat -ano`."
+    ],
+    "challenges": "Rapidly diagnosing intermittent service downtime across mixed Linux and Windows environments.",
+    "solution": "Standardized quick diagnostic scripts checking listening sockets, disk usage, and recent system/event logs first.",
+    "finalResult": "Dependable Linux & Windows Server foundation backing cloud VMs, build agents, and hosted workloads.",
+    "keyLearnings": [
+      "Strong OS, networking, and filesystem fundamentals dramatically accelerate cloud & container debugging.",
+      "Automating repetitive checks with Bash and PowerShell reduces human error."
+    ],
+    "screenshots": [
+      "Linux systemd & socket diagnostics output",
+      "PowerShell Windows Server service & port status verification"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "k8s-aks-helm-argocd-concepts",
+    "title": "Kubernetes Fundamentals, AKS Concepts, Helm & Argo CD (Study & Lab Track)",
+    "category": "Linux & K8s",
+    "track": "Conceptual Study",
+    "objective": "Understand Kubernetes scheduling primitives, Azure Kubernetes Service (AKS) architecture, Helm packaging, and Argo CD GitOps workflows.",
+    "useCase": "Preparing for containerized microservice orchestration and declarative GitOps delivery beyond single-VM Docker deployments.",
+    "architectureDiagramId": "aks",
+    "technologies": ["Kubernetes", "AKS Concepts", "Pods / Deployments / Services", "Helm", "Argo CD"],
+    "prerequisites": [
+      "Docker containerization & networking knowledge",
+      "kubectl and Helm CLI basics"
+    ],
+    "steps": [
+      "Study Kubernetes Control Plane (API Server, etcd, Scheduler, Controller Manager) and Worker Node components (kubelet, kube-proxy).",
+      "Write declarative manifests for Pods, Deployments (replicas, rolling updates, probes), and Services (ClusterIP, LoadBalancer).",
+      "Explore AKS architecture: managed control plane, system/user node pools, Azure CNI, and ACR integration.",
+      "Practice parameterizing manifests with Helm charts and trace how Argo CD continuously syncs Git state to cluster state."
+    ],
+    "commands": [
+      "kubectl apply -f deployment.yaml",
+      "kubectl get pods,svc,deployments -o wide",
+      "helm template my-release ./charts/web-app"
+    ],
+    "configFiles": [
+      {
+        "filename": "deployment-service.yaml",
+        "language": "yaml",
+        "content": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: demo-nginx\nspec:\n  replicas: 2\n  selector:\n    matchLabels: { app: demo-nginx }\n  template:\n    metadata:\n      labels: { app: demo-nginx }\n    spec:\n      containers:\n        - name: nginx\n          image: nginx:1.27-alpine\n          ports: [{ containerPort: 80 }]"
+      }
+    ],
+    "troubleshooting": [
+      "`ImagePullBackOff` typically indicates wrong image tag or missing ACR pull role assignment (`AcrPull`).",
+      "`Pending` Pods usually indicate insufficient node CPU/memory requests or unfulfilled PVC storage."
+    ],
+    "challenges": "Understanding the boundary between Imperative CI pushes (`kubectl apply`) and Pull-based GitOps (`Argo CD`).",
+    "solution": "Mapped out clear separation: CI builds & scans images + updates Helm tag in Git, while Argo CD reconciles the cluster.",
+    "finalResult": "Structured conceptual mastery and sandbox YAML familiarity clearly tagged as Learning/Lab experience.",
+    "keyLearnings": [
+      "Services decouple stable network endpoints from ephemeral Pod IPs.",
+      "Helm + Argo CD cleanly separate environment config from base templates and prevent cluster drift."
+    ],
+    "screenshots": [
+      "AKS & Kubernetes architecture concept diagram (Control Plane -> Node Pool -> Pods/Services)",
+      "Helm template rendered Kubernetes manifests"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  },
+  {
+    "id": "ops-ansible-prometheus-grafana",
+    "title": "Configuration Management & Monitoring Labs (Ansible, Prometheus, Grafana)",
+    "category": "Linux & K8s",
+    "track": "Personal Lab",
+    "objective": "Practice idempotent host configuration with Ansible and build metrics collection & visualization using Prometheus and Grafana.",
+    "useCase": "Automating OS package/Nginx setup across Linux nodes and monitoring CPU, memory, and HTTP endpoint uptime.",
+    "architectureDiagramId": "aks",
+    "technologies": ["Ansible", "Prometheus", "Grafana", "Node Exporter", "Linux"],
+    "prerequisites": [
+      "Inventory of Linux target hosts accessible over SSH",
+      "Prometheus and Grafana containers or services"
+    ],
+    "steps": [
+      "Create an Ansible inventory and idempotent YAML playbook to install Docker/Nginx and enforce SSH config.",
+      "Deploy `node_exporter` on target Linux hosts to expose host CPU, memory, and disk metrics.",
+      "Configure `prometheus.yml` scrape jobs polling host exporters on port 9100.",
+      "Connect Prometheus as a Grafana data source and build dashboard panels for resource utilization."
+    ],
+    "commands": [
+      "ansible-playbook -i inventory.ini site.yml --check",
+      "ansible-playbook -i inventory.ini site.yml",
+      "curl -s http://localhost:9100/metrics | head -n 15"
+    ],
+    "configFiles": [
+      {
+        "filename": "prometheus.yml",
+        "language": "yaml",
+        "content": "global:\n  scrape_interval: 15s\nscrape_configs:\n  - job_name: \"azure-linux-nodes\"\n    static_configs:\n      - targets: [\"10.10.1.4:9100\", \"10.10.2.4:9100\"]"
+      }
+    ],
+    "troubleshooting": [
+      "Ansible SSH failures often stem from missing Python on target host or mismatched private key permissions (`chmod 600`).",
+      "Prometheus targets show `DOWN` if NSG or host firewall blocks port 9100 from the Prometheus scraper."
+    ],
+    "challenges": "Ensuring Ansible playbooks remain idempotent when re-executed multiple times on existing servers.",
+    "solution": "Used native Ansible modules (`apt`, `service`, `template`) instead of raw `shell` commands and verified with `--check` mode.",
+    "finalResult": "Working configuration playbook and live Prometheus + Grafana observability lab.",
+    "keyLearnings": [
+      "Terraform provisions cloud infrastructure; Ansible excels at OS-level configuration inside VMs.",
+      "Metrics scraping + Grafana dashboards turn raw host telemetry into actionable visibility."
+    ],
+    "screenshots": [
+      "Ansible playbook idempotent `ok`/`changed` run summary",
+      "Grafana dashboard displaying Prometheus node CPU and memory time-series panels"
+    ],
+    "githubUrl": "https://github.com/amolkhilari1231-sys"
+  }
+]

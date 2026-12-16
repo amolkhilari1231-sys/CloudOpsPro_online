@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#060e1c"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · CONTINUITY &amp; DISASTER RECOVERY</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Azure Backup &amp; Disaster Recovery Automation</text>
+  <rect x="920" y="37" width="230" height="32" rx="16" fill="#0d223d" stroke="#38bdf8"/>
+  <text x="1035" y="58" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">AZURE BACKUP · TERRAFORM · PS</text>
+
+  <!-- Step 1: Terraform Provisioning -->
+  <rect x="34" y="122" width="250" height="470" rx="14" fill="#0b172a" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="159" y="152" fill="#a5b4fc" font-size="12" font-weight="700" text-anchor="middle">1. TERRAFORM POLICY AS CODE</text>
+  <rect x="54" y="178" width="210" height="175" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="72" y="208" fill="#edf4ff" font-size="14" font-weight="700">Automated Backup IaC</text>
+  <text x="72" y="234" fill="#94a8c2" font-size="12">• Recovery Vault resource</text>
+  <text x="72" y="256" fill="#94a8c2" font-size="12">• Daily &amp; Weekly Retention</text>
+  <text x="72" y="278" fill="#94a8c2" font-size="12">• Prod GRS vs Dev LRS</text>
+  <text x="72" y="302" fill="#c7d2fe" font-size="12">• Auto-attach VMs to policy</text>
+
+  <rect x="54" y="376" width="210" height="190" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="406" fill="#7dd3fc" font-size="14" font-weight="700">Protected Azure Fleet</text>
+  <text x="72" y="434" fill="#cfe0f5" font-size="12">• Production Web &amp; App VMs</text>
+  <text x="72" y="456" fill="#cfe0f5" font-size="12">• Domain Controllers</text>
+  <text x="72" y="478" fill="#cfe0f5" font-size="12">• App-Consistent Snapshots</text>
+  <text x="72" y="520" fill="#34d399" font-size="12" font-weight="700">✓ Zero unbacked prod VMs</text>
+
+  <path d="M286 350 H342" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="342,343 356,350 342,357" fill="#38bdf8"/>
+
+  <!-- Step 2: Recovery Services Vault -->
+  <rect x="358" y="122" width="380" height="470" rx="14" fill="#0b172a" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="548" y="152" fill="#5eead4" font-size="12" font-weight="700" text-anchor="middle">2. RECOVERY SERVICES VAULT &amp; GUARDRAILS</text>
+
+  <rect x="382" y="178" width="332" height="195" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="404" y="208" fill="#edf4ff" font-size="15.5" font-weight="700">Azure Recovery Services Vault</text>
+  <text x="404" y="236" fill="#cfe0f5" font-size="12.5">• Encrypted Restore Points stored centrally</text>
+  <text x="404" y="260" fill="#cfe0f5" font-size="12.5">• Geo-Redundant Storage (GRS) option for DR</text>
+  <text x="404" y="284" fill="#cfe0f5" font-size="12.5">• Instant Restore Tier (Fast Disk Recovery)</text>
+  <text x="404" y="308" fill="#cfe0f5" font-size="12.5">• Vault Retention Tier (30 Days / 12 Weeks)</text>
+
+  <rect x="382" y="394" width="332" height="172" rx="10" fill="#081322" stroke="#34d399"/>
+  <text x="404" y="424" fill="#6ee7b7" font-size="14.5" font-weight="700">Security &amp; Ransomware Protection</text>
+  <text x="404" y="452" fill="#cfe0f5" font-size="12.5">✓ Soft Delete keeps backups 14+ days if purged</text>
+  <text x="404" y="476" fill="#cfe0f5" font-size="12.5">✓ Multi-User Authorization (MUA) guard</text>
+  <text x="404" y="500" fill="#cfe0f5" font-size="12.5">✓ Scoped RBAC (Backup Operator role)</text>
+
+  <path d="M740 350 H796" stroke="#2dd4bf" stroke-width="3"/>
+  <polygon points="796,343 810,350 796,357" fill="#2dd4bf"/>
+
+  <!-- Step 3: PowerShell Restore Test & DR Docs -->
+  <rect x="812" y="122" width="354" height="470" rx="14" fill="#0b172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="989" y="152" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">3. RESTORE TESTING &amp; DR RUNBOOK</text>
+
+  <rect x="836" y="178" width="306" height="190" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="856" y="208" fill="#edf4ff" font-size="15" font-weight="700">PowerShell DR Verification</text>
+  <text x="856" y="236" fill="#cfe0f5" font-size="12">• `Get-AzRecoveryServicesBackupJob` audit</text>
+  <text x="856" y="260" fill="#cfe0f5" font-size="12">• Scripted disk/VM restore to isolated Test RG</text>
+  <text x="856" y="284" fill="#cfe0f5" font-size="12">• Validates OS boot &amp; service health</text>
+  <text x="856" y="324" fill="#34d399" font-size="12" font-weight="700">✓ Never overwrites live Prod VM</text>
+
+  <rect x="836" y="390" width="306" height="176" rx="10" fill="#0e2038" stroke="#fbbf24"/>
+  <text x="856" y="420" fill="#fde68a" font-size="15" font-weight="700">RPO / RTO &amp; Documentation</text>
+  <text x="856" y="448" fill="#cfe0f5" font-size="12.5">• RPO Target: Verified nightly restore points</text>
+  <text x="856" y="472" fill="#cfe0f5" font-size="12.5">• RTO Target: Pre-tested scripted recovery</text>
+  <text x="856" y="496" fill="#cfe0f5" font-size="12.5">• Step-by-step DR failover runbooks</text>
+  <text x="856" y="532" fill="#7dd3fc" font-size="12" font-weight="700">Audit-ready recovery evidence</text>
+
+  <text x="34" y="662" fill="#38bdf8" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Azure Backup  ·  Recovery Services Vault  ·  Terraform IaC  ·  PowerShell Restore Drills  ·  DR Runbooks</text>
+</svg>

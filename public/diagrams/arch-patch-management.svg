@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#050b16"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · SERVER OPERATIONS AUTOMATION</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Automated Azure VM Patch Management Workflow</text>
+  <rect x="910" y="37" width="240" height="32" rx="16" fill="#0d223d" stroke="#38bdf8"/>
+  <text x="1030" y="58" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">UPDATE MANAGER · POWERSHELL</text>
+
+  <!-- Step 1: Discovery -->
+  <rect x="34" y="122" width="252" height="470" rx="14" fill="#0b172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="160" y="152" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">1. DISCOVER OUTDATED VMS</text>
+  <rect x="54" y="180" width="212" height="185" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="210" fill="#edf4ff" font-size="14" font-weight="700">Azure Update Manager</text>
+  <text x="72" y="236" fill="#94a8c2" font-size="12">• Periodic OS patch scan</text>
+  <text x="72" y="258" fill="#94a8c2" font-size="12">• Flags missing Critical KBs</text>
+  <text x="72" y="280" fill="#94a8c2" font-size="12">• Windows Server &amp; Linux</text>
+  <text x="72" y="324" fill="#34d399" font-size="12" font-weight="700">✓ Dynamic tag-based scope</text>
+
+  <rect x="54" y="388" width="212" height="178" rx="10" fill="#081322" stroke="#2dd4bf"/>
+  <text x="72" y="418" fill="#5eead4" font-size="14" font-weight="700">Pre-Patch Safety Gate</text>
+  <text x="72" y="446" fill="#cfe0f5" font-size="12">• Verify recent Azure Backup</text>
+  <text x="72" y="470" fill="#cfe0f5" font-size="12">• No Public RDP/SSH opened</text>
+  <text x="72" y="494" fill="#cfe0f5" font-size="12">• Managed Identity auth</text>
+
+  <path d="M288 350 H344" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="344,343 358,350 344,357" fill="#38bdf8"/>
+
+  <!-- Step 2: Staggered Rings -->
+  <rect x="360" y="122" width="424" height="470" rx="14" fill="#0b172a" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="572" y="152" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">2. STAGGERED MAINTENANCE WINDOWS</text>
+
+  <rect x="384" y="180" width="376" height="170" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="404" y="210" fill="#5eead4" font-size="15" font-weight="700">Ring 1: Dev &amp; QA VMs (Mid-Week Window)</text>
+  <text x="404" y="236" fill="#cfe0f5" font-size="12">• Installs Linux `apt` &amp; Windows security patches</text>
+  <text x="404" y="260" fill="#cfe0f5" font-size="12">• Tests app compatibility before touching Prod</text>
+  <text x="404" y="284" fill="#cfe0f5" font-size="12">• Controlled reboot `IfRequired`</text>
+
+  <rect x="384" y="374" width="376" height="192" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="404" y="404" fill="#c7d2fe" font-size="15" font-weight="700">Ring 2: Production VMs (Sunday 02:00 UTC)</text>
+  <text x="404" y="430" fill="#cfe0f5" font-size="12">• Strict 2-hour Maintenance Configuration window</text>
+  <text x="404" y="454" fill="#cfe0f5" font-size="12">• Azure Automation Pre/Post PowerShell hooks</text>
+  <text x="404" y="478" fill="#cfe0f5" font-size="12">• Verifies IIS / systemd services after reboot</text>
+  <text x="404" y="526" fill="#34d399" font-size="12" font-weight="700">✓ Zero unscheduled daytime reboots</text>
+
+  <path d="M786 350 H842" stroke="#34d399" stroke-width="3"/>
+  <polygon points="842,343 856,350 842,357" fill="#34d399"/>
+
+  <!-- Step 3: Reports & Notifications -->
+  <rect x="858" y="122" width="308" height="470" rx="14" fill="#0b172a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="1012" y="152" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">3. COMPLIANCE &amp; ALERTS</text>
+
+  <rect x="882" y="180" width="260" height="185" rx="10" fill="#0e2038" stroke="#34d399"/>
+  <text x="902" y="210" fill="#6ee7b7" font-size="15" font-weight="700">Patch Compliance Reports</text>
+  <text x="902" y="238" fill="#cfe0f5" font-size="12">• Installed KBs vs Pending CVEs</text>
+  <text x="902" y="262" fill="#cfe0f5" font-size="12">• Reboot status across all VMs</text>
+  <text x="902" y="286" fill="#cfe0f5" font-size="12">• Exported via PowerShell script</text>
+  <text x="902" y="330" fill="#34d399" font-size="12" font-weight="700">✓ Audit-ready fleet evidence</text>
+
+  <rect x="882" y="388" width="260" height="178" rx="10" fill="#0e2038" stroke="#f43f5e"/>
+  <text x="902" y="418" fill="#fda4af" font-size="15" font-weight="700">Automated Notifications</text>
+  <text x="902" y="446" fill="#cfe0f5" font-size="12">• Window start &amp; completion email</text>
+  <text x="902" y="470" fill="#cfe0f5" font-size="12">• Immediate alert if patch fails</text>
+  <text x="902" y="494" fill="#cfe0f5" font-size="12">• Webhook to Ops team channel</text>
+
+  <text x="34" y="662" fill="#38bdf8" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Azure Update Manager  ·  Maintenance Configurations  ·  PowerShell Runbooks  ·  Azure Automation</text>
+</svg>

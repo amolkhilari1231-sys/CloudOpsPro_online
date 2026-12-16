@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050b16"/>
+      <stop offset="100%" stop-color="#091628"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg2)"/>
+
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#2dd4bf" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · FINOPS &amp; COST GOVERNANCE</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Azure FinOps &amp; Cost Optimization Workflow</text>
+  <rect x="935" y="37" width="215" height="32" rx="16" fill="#0d223d" stroke="#2dd4bf"/>
+  <text x="1042" y="58" fill="#5eead4" font-size="12" font-weight="700" text-anchor="middle">COST MGMT · PYTHON · POWER BI</text>
+
+  <!-- Col 1: Sources & Tags -->
+  <rect x="34" y="122" width="260" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="164" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. SUBSCRIPTION &amp; TAGGING</text>
+  <rect x="54" y="176" width="220" height="170" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="206" fill="#edf4ff" font-size="14" font-weight="700">Tagged Resource Groups</text>
+  <text x="72" y="234" fill="#94a8c2" font-size="12">• Env: dev / qa / prod</text>
+  <text x="72" y="256" fill="#94a8c2" font-size="12">• CostCenter: Dept ID</text>
+  <text x="72" y="278" fill="#94a8c2" font-size="12">• Owner: Team Contact</text>
+  <text x="72" y="300" fill="#94a8c2" font-size="12">• AutoShutdown: 8 PM</text>
+
+  <rect x="54" y="368" width="220" height="198" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="72" y="398" fill="#5eead4" font-size="14" font-weight="700">Azure Cost Management</text>
+  <text x="72" y="424" fill="#cfe0f5" font-size="12">• Daily Billing Data Exports</text>
+  <text x="72" y="446" fill="#cfe0f5" font-size="12">• Forecast vs Actual Spend</text>
+  <text x="72" y="468" fill="#cfe0f5" font-size="12">• Advisor Cost Checks</text>
+  <text x="72" y="520" fill="#34d399" font-size="12" font-weight="700">✓ Read-Only RBAC Scope</text>
+
+  <!-- Arrows -->
+  <path d="M296 340 H352" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="352,333 366,340 352,347" fill="#38bdf8"/>
+
+  <!-- Col 2: Python & Azure CLI Audit -->
+  <rect x="368" y="122" width="380" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="558" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">2. AUTOMATED WASTE AUDIT (PYTHON + AZURE CLI)</text>
+
+  <rect x="392" y="176" width="332" height="105" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="412" y="205" fill="#c7d2fe" font-size="14.5" font-weight="700">Python + Azure CLI Scanner</text>
+  <text x="412" y="230" fill="#94a8c2" font-size="12">Scheduled weekly scan across all Resource Groups</text>
+  <text x="412" y="252" fill="#7dd3fc" font-size="12">Outputs clean unused-resource audit inventory</text>
+
+  <rect x="392" y="302" width="332" height="264" rx="10" fill="#081322" stroke="#fbbf24"/>
+  <text x="412" y="332" fill="#fde68a" font-size="14" font-weight="700">Unused &amp; Idle Resources Flagged</text>
+  <rect x="412" y="352" width="292" height="52" rx="8" fill="#0e2038" stroke="#334155"/>
+  <text x="428" y="375" fill="#edf4ff" font-size="12.5" font-weight="700">1. Unattached Managed Disks</text>
+  <text x="428" y="393" fill="#94a8c2" font-size="11.5">Orphaned OS/Data disks left after VM deletion</text>
+
+  <rect x="412" y="416" width="292" height="52" rx="8" fill="#0e2038" stroke="#334155"/>
+  <text x="428" y="439" fill="#edf4ff" font-size="12.5" font-weight="700">2. Unused Static Public IPs</text>
+  <text x="428" y="457" fill="#94a8c2" font-size="11.5">Unassociated Standard IPs accruing hourly spend</text>
+
+  <rect x="412" y="480" width="292" height="62" rx="8" fill="#0e2038" stroke="#334155"/>
+  <text x="428" y="503" fill="#edf4ff" font-size="12.5" font-weight="700">3. Oversized / 24x7 Dev VMs</text>
+  <text x="428" y="521" fill="#94a8c2" font-size="11.5">Recommends right-sizing &amp; off-hours auto-shutdown</text>
+
+  <!-- Arrows -->
+  <path d="M750 340 H806" stroke="#2dd4bf" stroke-width="3"/>
+  <polygon points="806,333 820,340 806,347" fill="#2dd4bf"/>
+
+  <!-- Col 3: Reports & Alerts -->
+  <rect x="822" y="122" width="344" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="994" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">3. ALERTS &amp; POWER BI REPORTS</text>
+
+  <rect x="844" y="176" width="300" height="175" rx="10" fill="#0e2038" stroke="#f59e0b"/>
+  <text x="864" y="205" fill="#fde68a" font-size="15" font-weight="700">Budget Threshold Alerts</text>
+  <text x="864" y="232" fill="#cfe0f5" font-size="12.5">• 50% Actual Spend -&gt; Early Notice</text>
+  <text x="864" y="256" fill="#cfe0f5" font-size="12.5">• 80% Forecasted -&gt; Team Warning</text>
+  <text x="864" y="280" fill="#fda4af" font-size="12.5">• 100% Cap -&gt; Escalation Email</text>
+  <text x="864" y="320" fill="#34d399" font-size="12" font-weight="700">✓ Stops surprise month-end bills</text>
+
+  <rect x="844" y="374" width="300" height="192" rx="10" fill="#0e2038" stroke="#34d399"/>
+  <text x="864" y="404" fill="#6ee7b7" font-size="15" font-weight="700">Power BI Cost Dashboard</text>
+  <text x="864" y="430" fill="#cfe0f5" font-size="12">• Spend breakdown by Env &amp; Service</text>
+  <text x="864" y="452" fill="#cfe0f5" font-size="12">• CostCenter chargeback views</text>
+  <text x="864" y="474" fill="#cfe0f5" font-size="12">• Clean monthly PDF/HTML reports</text>
+  <rect x="864" y="496" width="260" height="44" rx="8" fill="#081322" stroke="#34d399" stroke-opacity="0.5"/>
+  <text x="994" y="523" fill="#a7f3d0" font-size="12" font-weight="700" text-anchor="middle">Human-Approved Cleanup Actions</text>
+
+  <text x="34" y="662" fill="#2dd4bf" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Azure Cost Management  ·  Python Automation  ·  Azure CLI Audits  ·  Tagging Chargeback  ·  Power BI Reporting</text>
+</svg>

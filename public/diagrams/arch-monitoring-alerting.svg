@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#050b16"/>
+      <stop offset="100%" stop-color="#091628"/>
+    </linearGradient>
+    <linearGradient id="hdr" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.1"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="700" fill="url(#bg)"/>
+  <g stroke="#14263f" stroke-width="1">
+    <line x1="0" y1="100" x2="1200" y2="100"/>
+    <line x1="0" y1="620" x2="1200" y2="620"/>
+  </g>
+
+  <!-- Header -->
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="url(#hdr)" stroke="#23436b"/>
+  <text x="52" y="50" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · OBSERVABILITY ARCHITECTURE</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Centralized Monitoring &amp; Alerting Platform</text>
+  <rect x="940" y="37" width="210" height="32" rx="16" fill="#0d223d" stroke="#38bdf8"/>
+  <text x="1045" y="58" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">PROMETHEUS + GRAFANA + AZURE</text>
+
+  <!-- Stage 1: Monitored Fleet -->
+  <rect x="34" y="122" width="248" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="158" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. TARGET AZURE VM FLEET</text>
+
+  <rect x="54" y="175" width="208" height="110" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="72" y="202" fill="#edf4ff" font-size="14" font-weight="700">Linux VMs (Prod &amp; App)</text>
+  <text x="72" y="224" fill="#94a8c2" font-size="12">• Node Exporter (:9100)</text>
+  <text x="72" y="244" fill="#94a8c2" font-size="12">• CPU, RAM, Disk, Load</text>
+  <text x="72" y="264" fill="#2dd4bf" font-size="11.5" font-weight="600">✓ systemd service active</text>
+
+  <rect x="54" y="305" width="208" height="110" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="332" fill="#edf4ff" font-size="14" font-weight="700">Windows / Azure VMs</text>
+  <text x="72" y="354" fill="#94a8c2" font-size="12">• Azure Monitor Agent</text>
+  <text x="72" y="374" fill="#94a8c2" font-size="12">• Event Logs &amp; Heartbeat</text>
+  <text x="72" y="394" fill="#38bdf8" font-size="11.5" font-weight="600">✓ Multi-VM insights</text>
+
+  <rect x="54" y="435" width="208" height="132" rx="10" fill="#081322" stroke="#1e3a5f" stroke-dasharray="5 4"/>
+  <text x="72" y="462" fill="#fbbf24" font-size="13" font-weight="700">NSG Security Boundary</text>
+  <text x="72" y="486" fill="#94a8c2" font-size="12">Port 9100 restricted ONLY to</text>
+  <text x="72" y="505" fill="#94a8c2" font-size="12">Monitoring Subnet CIDR.</text>
+  <text x="72" y="532" fill="#7dd3fc" font-size="11.5">Zero public metrics exposure</text>
+
+  <!-- Arrows 1 -> 2 -->
+  <path d="M284 230 H340" stroke="#2dd4bf" stroke-width="3" fill="none"/>
+  <polygon points="340,223 354,230 340,237" fill="#2dd4bf"/>
+  <path d="M284 360 H340" stroke="#38bdf8" stroke-width="3" fill="none"/>
+  <polygon points="340,353 354,360 340,367" fill="#38bdf8"/>
+
+  <!-- Stage 2: Collection & Ingestion -->
+  <rect x="356" y="122" width="262" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="487" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">2. COLLECTION &amp; STORAGE</text>
+
+  <rect x="376" y="175" width="222" height="175" rx="10" fill="#0e2038" stroke="#f97316"/>
+  <text x="394" y="204" fill="#fdba74" font-size="15" font-weight="700">Prometheus TSDB</text>
+  <text x="394" y="228" fill="#cfe0f5" font-size="12">• Scrapes targets every 15s</text>
+  <text x="394" y="248" fill="#cfe0f5" font-size="12">• Stores time-series metrics</text>
+  <text x="394" y="268" fill="#cfe0f5" font-size="12">• Evaluates PromQL rules</text>
+  <rect x="394" y="290" width="186" height="40" rx="8" fill="#081322" stroke="#f97316" stroke-opacity="0.5"/>
+  <text x="487" y="315" fill="#fed7aa" font-size="11.5" font-weight="700" text-anchor="middle">CPU &gt; 85% | Disk &gt; 85%</text>
+
+  <rect x="376" y="375" width="222" height="192" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="394" y="404" fill="#7dd3fc" font-size="15" font-weight="700">Azure Monitor &amp; Logs</text>
+  <text x="394" y="428" fill="#cfe0f5" font-size="12">• Log Analytics Workspace</text>
+  <text x="394" y="448" fill="#cfe0f5" font-size="12">• Platform VM Host Metrics</text>
+  <text x="394" y="468" fill="#cfe0f5" font-size="12">• Activity Logs &amp; KQL Queries</text>
+  <text x="394" y="488" fill="#cfe0f5" font-size="12">• Action Groups Pipeline</text>
+  <text x="394" y="520" fill="#34d399" font-size="12" font-weight="700">✓ Long-term audit retention</text>
+
+  <!-- Arrows 2 -> 3 -->
+  <path d="M620 262 H676" stroke="#f97316" stroke-width="3" fill="none"/>
+  <polygon points="676,255 690,262 676,269" fill="#f97316"/>
+  <path d="M620 465 H676" stroke="#38bdf8" stroke-width="3" fill="none"/>
+  <polygon points="676,458 690,465 676,472" fill="#38bdf8"/>
+
+  <!-- Stage 3: Dashboards & Alerting -->
+  <rect x="692" y="122" width="474" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="929" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">3. VISUALIZATION &amp; CRITICAL ALERTING</text>
+
+  <rect x="716" y="175" width="426" height="190" rx="12" fill="#0e2038" stroke="#fbbf24"/>
+  <text x="738" y="205" fill="#fde68a" font-size="16" font-weight="700">Grafana Unified Dashboards</text>
+  <text x="738" y="229" fill="#94a8c2" font-size="12">Single pane of glass across Prometheus &amp; Azure Monitor data sources</text>
+  <!-- Mini Mock Chart Cards -->
+  <rect x="738" y="248" width="118" height="92" rx="8" fill="#071120" stroke="#1e3a5f"/>
+  <text x="797" y="272" fill="#38bdf8" font-size="11" font-weight="700" text-anchor="middle">CPU LOAD</text>
+  <polyline points="750,322 770,305 790,312 812,286 838,295" fill="none" stroke="#38bdf8" stroke-width="2.5"/>
+
+  <rect x="870" y="248" width="118" height="92" rx="8" fill="#071120" stroke="#1e3a5f"/>
+  <text x="929" y="272" fill="#2dd4bf" font-size="11" font-weight="700" text-anchor="middle">MEMORY USAGE</text>
+  <polyline points="882,320 905,310 925,294 948,298 974,282" fill="none" stroke="#2dd4bf" stroke-width="2.5"/>
+
+  <rect x="1002" y="248" width="118" height="92" rx="8" fill="#071120" stroke="#1e3a5f"/>
+  <text x="1061" y="272" fill="#34d399" font-size="11" font-weight="700" text-anchor="middle">DISK &amp; IOPS</text>
+  <rect x="1022" y="294" width="78" height="12" rx="6" fill="#172e4a"/>
+  <rect x="1022" y="294" width="52" height="12" rx="6" fill="#34d399"/>
+  <text x="1061" y="328" fill="#a7f3d0" font-size="11" text-anchor="middle">Healthy (&lt;80%)</text>
+
+  <rect x="716" y="388" width="426" height="180" rx="12" fill="#0e2038" stroke="#f43f5e"/>
+  <text x="738" y="418" fill="#fda4af" font-size="16" font-weight="700">Automated Alert Notifications</text>
+  <text x="738" y="444" fill="#cfe0f5" font-size="12.5">• Critical Sev-1: VM Offline or Disk &gt; 90% -&gt; Instant Alert</text>
+  <text x="738" y="468" fill="#cfe0f5" font-size="12.5">• Warning Sev-2: Sustained High CPU/RAM -&gt; Team Channel</text>
+  <text x="738" y="492" fill="#cfe0f5" font-size="12.5">• Channels: Email · Slack · Microsoft Teams · Webhooks</text>
+  <text x="738" y="534" fill="#34d399" font-size="12.5" font-weight="700">Outcome: Proactive issue detection before users report outages</text>
+
+  <!-- Footer -->
+  <text x="34" y="662" fill="#7dd3fc" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Linux Administration  ·  Azure Monitor  ·  Prometheus (15s Scrape)  ·  Grafana Dashboards  ·  Alertmanager</text>
+</svg>

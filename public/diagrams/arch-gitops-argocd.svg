@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#050b16"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#2dd4bf" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · GITOPS CONTINUOUS DELIVERY</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">GitOps-Based Infrastructure &amp; Application Management (Argo CD)</text>
+  <rect x="925" y="37" width="225" height="32" rx="16" fill="#0d223d" stroke="#2dd4bf"/>
+  <text x="1037" y="58" fill="#5eead4" font-size="12" font-weight="700" text-anchor="middle">KUBERNETES · ARGO CD · HELM</text>
+
+  <!-- Step 1: Push CI + Git Repo -->
+  <rect x="34" y="122" width="320" height="470" rx="14" fill="#0b172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="194" y="152" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">1. GITHUB SINGLE SOURCE OF TRUTH</text>
+
+  <rect x="56" y="180" width="276" height="165" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="76" y="210" fill="#edf4ff" font-size="14.5" font-weight="700">Developer PR + CI Scan</text>
+  <text x="76" y="236" fill="#94a8c2" font-size="12">• Builds &amp; scans container image</text>
+  <text x="76" y="258" fill="#94a8c2" font-size="12">• Updates `image.tag` in Helm `values.yaml`</text>
+  <text x="76" y="280" fill="#94a8c2" font-size="12">• Branch Protection requires PR review</text>
+  <text x="76" y="314" fill="#34d399" font-size="12" font-weight="700">✓ CI never needs cluster admin keys</text>
+
+  <rect x="56" y="368" width="276" height="198" rx="10" fill="#081322" stroke="#818cf8"/>
+  <text x="76" y="398" fill="#c7d2fe" font-size="14.5" font-weight="700">GitOps Manifest Repository</text>
+  <text x="76" y="426" fill="#cfe0f5" font-size="12">• `charts/app/values-dev.yaml`</text>
+  <text x="76" y="448" fill="#cfe0f5" font-size="12">• `charts/app/values-prod.yaml`</text>
+  <text x="76" y="470" fill="#cfe0f5" font-size="12">• Full Git commit deployment audit log</text>
+  <text x="76" y="514" fill="#a5b4fc" font-size="12" font-weight="700">Secret refs pulled from Key Vault CSI</text>
+
+  <path d="M356 350 H412" stroke="#2dd4bf" stroke-width="3"/>
+  <polygon points="412,343 426,350 412,357" fill="#2dd4bf"/>
+  <text x="390" y="335" fill="#5eead4" font-size="11" font-weight="700" text-anchor="middle">PULL</text>
+
+  <!-- Step 2: Argo CD Controller -->
+  <rect x="428" y="122" width="330" height="470" rx="14" fill="#0b172a" stroke="#f97316" stroke-width="1.5"/>
+  <text x="593" y="152" fill="#fdba74" font-size="12" font-weight="700" text-anchor="middle">2. ARGO CD RECONCILIATION LOOP</text>
+
+  <rect x="452" y="180" width="282" height="190" rx="10" fill="#0e2038" stroke="#f97316" stroke-width="2"/>
+  <text x="472" y="212" fill="#fdba74" font-size="15.5" font-weight="800">Argo CD Controller (In-Cluster)</text>
+  <text x="472" y="240" fill="#cfe0f5" font-size="12.5">• Watches GitHub repo continuously</text>
+  <text x="472" y="264" fill="#cfe0f5" font-size="12.5">• Compares Git Desired vs Live K8s State</text>
+  <text x="472" y="288" fill="#cfe0f5" font-size="12.5">• Auto-Syncs approved commits cleanly</text>
+  <text x="472" y="334" fill="#6ee7b7" font-size="12.5" font-weight="700">Status: Synced &amp; Healthy</text>
+
+  <rect x="452" y="392" width="282" height="174" rx="10" fill="#081322" stroke="#fbbf24"/>
+  <text x="472" y="422" fill="#fde68a" font-size="14" font-weight="700">Drift Detection &amp; Self-Heal</text>
+  <text x="472" y="448" fill="#cfe0f5" font-size="12">• Flags unauthorized `kubectl edit` drift</text>
+  <text x="472" y="472" fill="#cfe0f5" font-size="12">• Self-Heal restores Git state automatically</text>
+  <text x="472" y="496" fill="#cfe0f5" font-size="12">• Prunes deleted manifests cleanly</text>
+
+  <path d="M760 350 H816" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="816,343 830,350 816,357" fill="#38bdf8"/>
+
+  <!-- Step 3: Live Kubernetes + Rollback -->
+  <rect x="832" y="122" width="334" height="470" rx="14" fill="#0b172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="999" y="152" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">3. KUBERNETES CLUSTER &amp; ROLLBACK</text>
+
+  <rect x="856" y="180" width="286" height="188" rx="10" fill="#0e2038" stroke="#34d399"/>
+  <text x="876" y="210" fill="#6ee7b7" font-size="15" font-weight="700">Kubernetes / AKS Workloads</text>
+  <text x="876" y="238" fill="#cfe0f5" font-size="12">• Dev Namespace (Auto-Sync)</text>
+  <text x="876" y="262" fill="#cfe0f5" font-size="12">• Prod Namespace (Manual Sync Gate)</text>
+  <text x="876" y="286" fill="#cfe0f5" font-size="12">• Pods + Services + Ingress Probes</text>
+  <text x="876" y="330" fill="#34d399" font-size="12" font-weight="700">✓ Converged to Git commit SHA</text>
+
+  <rect x="856" y="390" width="286" height="176" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="876" y="420" fill="#c7d2fe" font-size="15" font-weight="700">Declarative Git Rollback</text>
+  <text x="876" y="448" fill="#cfe0f5" font-size="12.5">1. Run `git revert` on bad release PR</text>
+  <text x="876" y="472" fill="#cfe0f5" font-size="12.5">2. Argo CD detects revert commit</text>
+  <text x="876" y="496" fill="#cfe0f5" font-size="12.5">3. Cluster reverts cleanly without manual CLI</text>
+
+  <text x="34" y="662" fill="#2dd4bf" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Kubernetes  ·  Argo CD Controller  ·  Helm Charts  ·  GitHub Source of Truth  ·  Drift Self-Healing</text>
+</svg>

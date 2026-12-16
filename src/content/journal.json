@@ -1,0 +1,98 @@
+[
+  {
+    "id": "terraform-remote-state-blob-versioning",
+    "category": "Terraform",
+    "date": "Engineering Note",
+    "readTime": "5 min read",
+    "track": "Hands-On Lab",
+    "title": "Why Remote State Locking and Blob Versioning Matter in Azure Terraform",
+    "summary": "How storing terraform.tfstate in an Azure Storage Account with blob versioning and lease locking prevents concurrent corruption and enables instant state recovery.",
+    "takeaways": [
+      "Always isolate state storage in a dedicated management resource group separate from application workloads.",
+      "Enable blob versioning and soft delete on the Azure Storage container so accidental state overwrites can be rolled back.",
+      "Configure CI/CD concurrency groups alongside Azure Blob leases to prevent race conditions on PR merges."
+    ],
+    "codeSample": {
+      "filename": "backend.tf",
+      "language": "hcl",
+      "code": "terraform {\n  backend \"azurerm\" {\n    resource_group_name  = \"rg-tfstate-mgmt\"\n    storage_account_name = \"stcloudopsprotfstate\"\n    container_name       = \"tfstate\"\n    key                  = \"prod/hub-spoke.tfstate\"\n  }\n}"
+    },
+    "body": [
+      "Local terraform.tfstate files break down immediately when more than one engineer or CI/CD runner touches an environment. Storing state remotely in an Azure Storage Account provides shared visibility and automatic lease locking during plan/apply runs.",
+      "Enabling Blob Versioning on the state storage account acts as a safety net: every state mutation preserves a point-in-time snapshot of the JSON state file, making recovery straightforward if a manual state operation ever goes wrong.",
+      "In CI/CD pipelines, pairing remote state with PR-level terraform plan previews ensures reviewers inspect exact resource additions, updates, or destructions before merging into main."
+    ]
+  },
+  {
+    "id": "devsecops-shift-left-pipeline-gates",
+    "category": "DevSecOps",
+    "date": "Engineering Note",
+    "readTime": "6 min read",
+    "track": "Hands-On Lab",
+    "title": "Layering TFLint, tfsec, Trivy, TruffleHog, and Super-Linter in CI/CD",
+    "summary": "Combining complementary static analysis, secret detection, and container scanning tools so each gate catches a distinct class of risk before deployment.",
+    "takeaways": [
+      "TFLint catches Azure-specific syntax and provider SKU/naming mistakes early.",
+      "tfsec and Trivy misconfiguration scans detect open NSG rules, unencrypted storage, and missing TLS.",
+      "TruffleHog prevents hardcoded tokens or credentials from ever entering commit history."
+    ],
+    "codeSample": {
+      "filename": ".github/workflows/devsecops.yml",
+      "language": "yaml",
+      "code": "steps:\n  - uses: actions/checkout@v4\n    with:\n      fetch-depth: 0\n  - name: Secret Scan (TruffleHog)\n    uses: trufflesecurity/trufflehog@main\n  - name: IaC Lint (TFLint)\n    uses: terraform-linters/setup-tflint@v4\n  - name: Security Scan (Trivy)\n    uses: aquasecurity/trivy-action@0.28.0"
+    },
+    "body": [
+      "No single scanner covers everything. Linting tools like TFLint validate provider-specific constraints and module conventions, whereas security scanners like tfsec and Trivy inspect infrastructure definitions and container layers for known vulnerabilities and misconfigurations.",
+      "TruffleHog inspects commit diffs for high-entropy secrets and API keys before code reaches shared branches, while Super-Linter enforces consistent formatting across YAML, HCL, Shell, and Markdown files.",
+      "To keep developer feedback fast, run lint and secret checks on every pull request in parallel, and reserve heavier integration tests such as Terratest for dedicated sandbox stages."
+    ]
+  },
+  {
+    "id": "docker-azure-linux-vm-nginx",
+    "category": "Docker",
+    "date": "Engineering Note",
+    "readTime": "4 min read",
+    "track": "Personal Lab",
+    "title": "Deploying Containerized Nginx Apps on an Azure Linux VM Cleanly",
+    "summary": "From writing a lean Dockerfile and verifying port mapping locally in Docker Desktop to exposing the container safely behind Azure NSG rules.",
+    "takeaways": [
+      "Test container build, port mapping (-p 8080:80), and health endpoints locally in Docker Desktop before pushing.",
+      "Restrict Azure VM NSG inbound rules strictly to required ports (80/443) and use Azure Bastion or trusted IPs for SSH.",
+      "Run containers with restart policies (--restart unless-stopped) so services recover automatically after VM reboots."
+    ],
+    "codeSample": {
+      "filename": "deploy-vm.sh",
+      "language": "bash",
+      "code": "docker build -t cloudopspro-web:v1 .\ndocker run -d --name cloudopspro-web \\\n  --restart unless-stopped \\\n  -p 80:80 cloudopspro-web:v1\ncurl -I http://localhost:80"
+    },
+    "body": [
+      "Before touching any cloud VM, building and running the Dockerfile locally via Docker Desktop confirms that static assets, Nginx server blocks, and port mappings behave identically across machines.",
+      "On the Azure Linux VM, installing Docker Engine, configuring non-root user permissions, and opening only HTTP/HTTPS in the Network Security Group creates a clean, reproducible single-node deployment target.",
+      "Verifying the application through both curl on localhost and the public VM IP in a browser confirms end-to-end routing from the Azure NSG down to the container process."
+    ]
+  },
+  {
+    "id": "kubernetes-aks-helm-argocd-study-notes",
+    "category": "Kubernetes & Ops",
+    "date": "Learning Journal",
+    "readTime": "6 min read",
+    "track": "Conceptual Study",
+    "title": "Connecting Kubernetes Fundamentals, AKS, Helm, and Argo CD",
+    "summary": "Structured study notes mapping core Kubernetes primitives (Pods, Deployments, Services) to managed AKS clusters, Helm packaging, and Argo CD GitOps.",
+    "takeaways": [
+      "Deployments manage ReplicaSets and rolling updates; Services provide stable DNS and load balancing over ephemeral Pods.",
+      "AKS offloads control plane management to Azure while leaving node pools, ingress, and workload manifests to the DevOps team.",
+      "Helm parameterizes YAML across environments, while Argo CD continuously reconciles cluster state against Git."
+    ],
+    "codeSample": {
+      "filename": "k8s-deployment.yaml",
+      "language": "yaml",
+      "code": "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web-app\nspec:\n  replicas: 2\n  selector:\n    matchLabels:\n      app: web-app\n  template:\n    metadata:\n      labels:\n        app: web-app\n    spec:\n      containers:\n        - name: nginx\n          image: nginx:1.27-alpine\n          ports:\n            - containerPort: 80"
+    },
+    "body": [
+      "Understanding Kubernetes starts with separating declarative intent from runtime scheduling: a Deployment declares the desired Pod template and replica count, while the controller loop works continuously to match actual cluster state.",
+      "In Azure Kubernetes Service (AKS), Azure manages the API server, etcd, and scheduler, allowing engineers to focus on node pool sizing, Azure CNI/overlay networking, and role-based access control.",
+      "Pairing Helm charts with Argo CD introduces GitOps: instead of pushing kubectl apply commands from CI runners, Argo CD watches a Git repository and syncs approved changes automatically."
+    ]
+  }
+]

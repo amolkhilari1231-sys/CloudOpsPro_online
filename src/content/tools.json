@@ -1,0 +1,738 @@
+[
+  {
+    "id": "azure-cloud",
+    "name": "Microsoft Azure",
+    "aliases": ["Microsoft Azure", "Azure", "Azure Landing Zone", "Hub-Spoke 3-Tier", "VNet & Subnets", "Azure Storage Backend", "Azure Storage", "Azure CLI", "Azure API"],
+    "category": "Cloud Platform",
+    "track": "Hands-On & Labs",
+    "summary": "Microsoft's enterprise cloud platform used to host segmented virtual networks, Linux/Windows virtual machines, managed PostgreSQL/SQL databases, storage accounts, and security governance services.",
+    "howItWorks": "Resources are grouped logically into Resource Groups, isolated inside Virtual Networks (VNets) and Subnets, and protected using NSGs, Private Endpoints, and RBAC permissions.",
+    "benefits": [
+      "Strong network isolation across Web, Application, and Database tiers",
+      "Built-in security services like Key Vault, Firewall, Bastion, and Defender",
+      "Consistent management across Dev, QA, Preprod, and Production environments",
+      "Supports full Infrastructure as Code automation via Terraform"
+    ],
+    "useCases": [
+      "Three-Tier Hub-and-Spoke Azure Landing Zones",
+      "Zero-public-IP backend and database hosting",
+      "Multi-environment cloud deployments with Resource Group governance"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "entra-id",
+    "name": "Microsoft Entra ID",
+    "aliases": ["Microsoft Entra ID", "Microsoft Entra ID (MFA)", "Entra ID", "OIDC Federation", "RBAC"],
+    "category": "Identity & Access",
+    "track": "Hands-On & Reference Design",
+    "summary": "Microsoft's cloud identity and access management service (formerly Azure AD) that verifies who engineers and end users are before granting access to repositories, pipelines, or Azure resources.",
+    "howItWorks": "Enforces Multi-Factor Authentication (MFA), Role-Based Access Control (RBAC), and Managed Identities so applications and pipelines authenticate without hardcoded passwords.",
+    "benefits": [
+      "Prevents unauthorized logins using mandatory MFA verification",
+      "Replaces shared admin passwords with individual RBAC least-privilege roles",
+      "Enables Managed Identity & OIDC federation for passwordless CI/CD",
+      "Provides centralized audit logs of every sign-in and permission change"
+    ],
+    "useCases": [
+      "Securing developer Azure Portal & CLI access with MFA",
+      "Assigning Managed Identities so apps read Key Vault without client secrets"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "github-advanced-security",
+    "name": "GitHub Advanced Security",
+    "aliases": ["GitHub Advanced Security", "GitHub", "Git Branching", "CodeQL"],
+    "category": "Source & Shift-Left Security",
+    "track": "Hands-On & Labs",
+    "summary": "Automated security and code scanning built directly into GitHub repositories to catch exposed secrets, vulnerable third-party libraries, and unsafe code patterns during Pull Requests.",
+    "howItWorks": "Runs automatically on every git push and Pull Request—scanning diffs for leaked API keys, checking dependency manifests for CVEs, and blocking risky merges before deployment.",
+    "benefits": [
+      "Stops leaked tokens and passwords before they enter commit history",
+      "Alerts teams immediately when an open-source dependency has a known CVE",
+      "Keeps security reviews inside the developer Pull Request workflow",
+      "Reduces expensive security fixes later in Production"
+    ],
+    "useCases": [
+      "Pull Request secret & dependency scanning",
+      "Branch protection gating on `preprod` and `main`"
+    ],
+    "searchKeyword": "TruffleHog"
+  },
+  {
+    "id": "azure-pipelines",
+    "name": "Azure Pipelines / Azure DevOps",
+    "aliases": ["Azure Pipelines", "Azure DevOps", "Release Gates", "Preprod/Prod", "CI/CD"],
+    "category": "CI/CD Automation",
+    "track": "Hands-On & Labs",
+    "summary": "Microsoft's YAML-based CI/CD orchestration service used to automate code builds, automated tests, security scans, Terraform plans, approval gates, and deployments to Azure.",
+    "howItWorks": "Reads pipeline YAML from Git, checks out code on build agents, runs validation/security stages, pauses at Manual Approval Gates for Production, and deploys via Service Connections.",
+    "benefits": [
+      "Eliminates error-prone manual deployments with repeatable YAML stages",
+      "Supports environment-specific approvals and variable groups (Dev/Preprod/Prod)",
+      "Integrates cleanly with Azure Boards, Repos, ACR, and AKS",
+      "Supports passwordless Workload Identity Federation for Azure access"
+    ],
+    "useCases": [
+      "Multi-stage Terraform init -> validate -> plan -> approve -> apply pipelines",
+      "Automated container build, scan, and AKS/VM deployment workflows"
+    ],
+    "searchKeyword": "Azure DevOps"
+  },
+  {
+    "id": "github-actions",
+    "name": "GitHub Actions",
+    "aliases": ["GitHub Actions"],
+    "category": "CI/CD Automation",
+    "track": "Hands-On & Labs",
+    "summary": "Event-driven CI/CD automation platform integrated into GitHub that runs linting, security checks, Terraform workflows, Docker builds, and deployments on pushes, PRs, or manual triggers.",
+    "howItWorks": "Workflow YAML files under `.github/workflows/` listen for branch pushes or `workflow_dispatch` events and execute isolated jobs across environments like `preprod` and `production`.",
+    "benefits": [
+      "Runs fast parallel PR checks (TFLint, tfsec, Trivy, TruffleHog) right on GitHub",
+      "Supports protected Environments with reviewer approval gates",
+      "Provides OIDC federated login to Azure without static credentials",
+      "Ideal for one-click multi-repository deployment orchestration"
+    ],
+    "useCases": [
+      "Automated Terraform PR plan previews and apply workflows",
+      "Axion-Telemetry one-click Preprod/Production deployment pipelines"
+    ],
+    "searchKeyword": "GitHub Actions"
+  },
+  {
+    "id": "acr",
+    "name": "Azure Container Registry (ACR)",
+    "aliases": ["ACR", "Azure Container Registry", "Docker & ACR"],
+    "category": "Container Registry",
+    "track": "Hands-On & Labs",
+    "summary": "Private, managed Docker container registry inside Microsoft Azure used to store, version, scan, and distribute trusted container images to AKS clusters or Azure VMs.",
+    "howItWorks": "CI/CD pipelines build tagged images (such as `v1.0`), push them securely into ACR, scan layers for vulnerabilities, and grant target clusters/VMs pull access via `AcrPull` RBAC.",
+    "benefits": [
+      "Keeps proprietary application container images completely private",
+      "Stores immutable versioned tags (`v1.0`, `v1.1`) for reliable rollbacks",
+      "Integrates natively with AKS and Azure VMs using Managed Identity",
+      "Supports geo-replication and vulnerability scanning"
+    ],
+    "useCases": [
+      "Storing scanned microservice images before AKS deployment",
+      "Separating Dev, Preprod, and Production container artifacts"
+    ],
+    "searchKeyword": "Docker"
+  },
+  {
+    "id": "terraform",
+    "name": "Terraform",
+    "aliases": ["Terraform", "Root/Child Modules", "Azure Backend", "Blob Versioning", "tfvars", "Modular Terraform", "Terraform Modules"],
+    "category": "Infrastructure as Code",
+    "track": "Hands-On & Labs",
+    "summary": "Declarative Infrastructure as Code (IaC) tool used to define, preview, provision, and update Azure VNets, Subnets, NSGs, VMs, Key Vaults, and Databases through clean, version-controlled files.",
+    "howItWorks": "Engineers describe desired Azure infrastructure in `.tf` modules, preview exact changes with `terraform plan`, and store live resource state securely in an Azure Storage Blob Container with locking and Blob Versioning.",
+    "benefits": [
+      "Replaces manual Azure Portal clicks with auditable, repeatable code",
+      "Shows exact additions, changes, and deletions (`plan`) before touching Production",
+      "Reusable modules eliminate duplicate configuration across Dev, QA, and Prod",
+      "Azure Blob remote state + Blob Versioning protects team collaboration"
+    ],
+    "useCases": [
+      "Three-Tier Hub-and-Spoke Azure Landing Zones",
+      "Automated Preprod and Production cloud provisioning via CI/CD"
+    ],
+    "searchKeyword": "Terraform"
+  },
+  {
+    "id": "azure-key-vault",
+    "name": "Azure Key Vault",
+    "aliases": ["Azure Key Vault", "Key Vault"],
+    "category": "Secrets & Key Management",
+    "track": "Hands-On & Labs",
+    "summary": "Centralized, hardware-backed Azure vault for securely storing database passwords, API keys, connection strings, and TLS certificates—removing plaintext secrets from Git repositories and app configs.",
+    "howItWorks": "Applications and pipelines authenticate using Microsoft Entra ID / Managed Identity with RBAC permissions to fetch secrets dynamically at runtime, protected by soft-delete and purge protection.",
+    "benefits": [
+      "Eliminates hardcoded passwords and `.env` leaks in source code",
+      "Supports secret rotation without rebuilding application containers",
+      "Logs every secret access attempt to Azure Monitor for auditing",
+      "Protects secrets from accidental deletion via soft-delete & purge protection"
+    ],
+    "useCases": [
+      "Storing PostgreSQL / Azure SQL credentials and API tokens",
+      "Supplying TLS certificates to Application Gateway"
+    ],
+    "searchKeyword": "Key Vault"
+  },
+  {
+    "id": "azure-policy",
+    "name": "Azure Policy",
+    "aliases": ["Azure Policy"],
+    "category": "Cloud Governance & Compliance",
+    "track": "Hands-On & Reference Design",
+    "summary": "Automated governance service in Microsoft Azure that evaluates resources against organizational rules—auditing or blocking non-compliant deployments before or after creation.",
+    "howItWorks": "Policy definitions (such as requiring TLS 1.2+, restricting allowed regions, enforcing mandatory tags, or blocking public storage access) are assigned at Subscription or Resource Group scope.",
+    "benefits": [
+      "Enforces cloud security and cost standards automatically across all teams",
+      "Prevents misconfigured public resources from ever being deployed",
+      "Provides real-time compliance dashboards across subscriptions",
+      "Works seamlessly alongside Terraform and Azure DevOps deployments"
+    ],
+    "useCases": [
+      "Blocking unencrypted storage accounts or disallowed VM SKUs",
+      "Enforcing environment/owner governance tags across Resource Groups"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "azure-monitor",
+    "name": "Azure Monitor",
+    "aliases": ["Azure Monitor"],
+    "category": "Monitoring & Diagnostics",
+    "track": "Hands-On & Labs",
+    "summary": "Full-stack Azure observability platform that collects infrastructure metrics, activity logs, NSG flow logs, and application diagnostics into Log Analytics workspaces with actionable alerts.",
+    "howItWorks": "Diagnostic settings stream logs and metrics from VMs, Application Gateway, Azure Firewall, Key Vault, and Databases into centralized Log Analytics for KQL querying and alert routing.",
+    "benefits": [
+      "Centralizes logs and performance metrics across all Azure tiers in one place",
+      "Detects CPU spikes, failed health probes, or unusual access early",
+      "Supports custom KQL queries and automated email/webhook alerting",
+      "Helps troubleshoot network or application outages rapidly"
+    ],
+    "useCases": [
+      "Tracking Hub-and-Spoke firewall, gateway, and VM health",
+      "Auditing Key Vault access and pipeline deployment outcomes"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "app-gateway-waf",
+    "name": "Application Gateway + WAF",
+    "aliases": ["App Gateway WAF", "Application Gateway WAF", "Azure Front Door / App Gateway WAF", "NAT & App GW"],
+    "category": "Layer-7 Ingress & WAF",
+    "track": "Hands-On & Labs",
+    "summary": "Azure's regional Layer-7 load balancer with integrated Web Application Firewall (WAF) that terminates HTTPS TLS, routes web traffic to backend pools, and blocks OWASP attacks.",
+    "howItWorks": "Sits at the perimeter receiving HTTPS (443) user requests, inspects payloads against WAF rules (SQL injection, XSS), runs backend health probes, and forwards clean traffic to the Frontend tier.",
+    "benefits": [
+      "Protects web applications against common OWASP Top 10 attacks",
+      "Offloads SSL/TLS encryption and handles URL/path-based routing",
+      "Automatically removes unhealthy backend servers using health probes",
+      "Keeps internal application VMs hidden behind one managed endpoint"
+    ],
+    "useCases": [
+      "Public HTTPS entry door for Three-Tier Azure applications",
+      "WAF-protected load balancing across frontend web tiers"
+    ],
+    "searchKeyword": "Application Gateway"
+  },
+  {
+    "id": "azure-firewall",
+    "name": "Azure Firewall",
+    "aliases": ["Azure Firewall", "NSG & Firewall", "NSGs"],
+    "category": "Central Network Security",
+    "track": "Hands-On & Labs",
+    "summary": "Managed, stateful cloud network firewall hosted inside the Hub VNet (`AzureFirewallSubnet`) to inspect and filter inbound, outbound, and cross-spoke traffic using centralized FQDN and network rules.",
+    "howItWorks": "Route tables (UDRs) direct spoke subnet traffic through the Hub Firewall private IP, where firewall policies allow or deny traffic by IP, port, protocol, or domain name.",
+    "benefits": [
+      "Centralizes network security policies in one Hub instead of scattering rules",
+      "Supports FQDN-based outbound filtering (e.g., allowing only approved package repos)",
+      "Logs allowed and denied network flows to Azure Monitor",
+      "Scales automatically with high availability across Availability Zones"
+    ],
+    "useCases": [
+      "Controlling outbound internet access from private Backend & Database subnets",
+      "Inspecting east-west traffic between peered Spoke VNets"
+    ],
+    "searchKeyword": "Firewall"
+  },
+  {
+    "id": "azure-bastion",
+    "name": "Azure Bastion",
+    "aliases": ["Azure Bastion", "Bastion & Firewall"],
+    "category": "Zero-Trust Remote Access",
+    "track": "Hands-On & Labs",
+    "summary": "Fully managed PaaS jump service deployed inside `AzureBastionSubnet` that lets engineers connect to Linux (SSH) and Windows (RDP) VMs directly inside the Azure Portal over TLS.",
+    "howItWorks": "Terminates encrypted browser sessions on port 443 at the Hub Bastion host and bridges SSH/RDP privately over the Azure VNet—completely removing the need for public IPs on VMs.",
+    "benefits": [
+      "Eliminates exposed port 22 (SSH) and 3389 (RDP) from the public internet",
+      "No separate jump-box VM to patch or maintain",
+      "Protects private VMs against brute-force port scanning attacks",
+      "Works seamlessly across peered Hub-and-Spoke VNets"
+    ],
+    "useCases": [
+      "Securely administering private Frontend, Backend, and Database VMs",
+      "Eliminating public IP addresses from production compute tiers"
+    ],
+    "searchKeyword": "Bastion"
+  },
+  {
+    "id": "nat-gateway",
+    "name": "Azure NAT Gateway",
+    "aliases": ["NAT Gateway"],
+    "category": "Outbound Connectivity",
+    "track": "Hands-On & Labs",
+    "summary": "Managed Azure service attached to private subnets to provide reliable, high-scale outbound internet connectivity using a predictable static public IP address.",
+    "howItWorks": "Private VMs without public IPs route outbound requests (like `apt update` or external API calls) through the NAT Gateway, which translates traffic using dedicated SNAT ports.",
+    "benefits": [
+      "Prevents outbound SNAT port exhaustion under heavy traffic",
+      "Provides a single predictable static outbound IP for external IP whitelisting",
+      "Keeps private subnet VMs completely unreachable for unsolicited inbound traffic",
+      "Requires zero VM maintenance and scales automatically"
+    ],
+    "useCases": [
+      "Giving private Backend subnets safe outbound internet for OS patches",
+      "Whitelisting a fixed static egress IP with third-party partner APIs"
+    ],
+    "searchKeyword": "NAT Gateway"
+  },
+  {
+    "id": "tflint",
+    "name": "TFLint",
+    "aliases": ["TFLint", "tfsec & TFLint"],
+    "category": "IaC Quality & Linting",
+    "track": "Hands-On Lab",
+    "summary": "Pluggable Terraform linter configured with the `azurerm` ruleset to catch Azure-specific mistakes—such as invalid VM SKUs, bad regions, unused variables, and naming issues—before `terraform apply`.",
+    "howItWorks": "Parses HCL modules locally or inside Pull Request CI pipelines against provider schemas and reports errors or best-practice warnings in seconds.",
+    "benefits": [
+      "Catches invalid Azure SKUs and typos that `terraform validate` misses",
+      "Enforces clean variable types, descriptions, and module standards",
+      "Gives instant feedback in Pull Requests without calling Azure APIs",
+      "Prevents wasted CI/CD apply failures halfway through deployment"
+    ],
+    "useCases": [
+      "Pull Request quality gate on reusable Terraform module repos",
+      "Validating environment `.tfvars` configurations prior to `plan`"
+    ],
+    "searchKeyword": "TFLint"
+  },
+  {
+    "id": "tfsec",
+    "name": "tfsec & Checkov",
+    "aliases": ["tfsec", "Checkov", "tfsec & Checkov"],
+    "category": "IaC Security Scanner",
+    "track": "Hands-On Lab",
+    "summary": "Static security scanner tailored for Terraform HCL code that detects Azure security misconfigurations—such as open `0.0.0.0/0` NSG rules, unencrypted storage, or public blob access—before resources are created.",
+    "howItWorks": "Evaluates Terraform resource blocks and variable values locally and in CI/CD pipelines, failing the build if HIGH or CRITICAL security vulnerabilities are found.",
+    "benefits": [
+      "Stops insecure cloud configurations before they ever reach Azure",
+      "Evaluates cross-module variables accurately",
+      "Runs fast in CI pipelines with actionable remediation links",
+      "Builds consistent CIS & cloud security hygiene across all Terraform code"
+    ],
+    "useCases": [
+      "Blocking overly permissive NSGs or weak TLS configurations in PRs",
+      "Auditing Azure Storage, Key Vault, and VNet modules automatically"
+    ],
+    "searchKeyword": "tfsec"
+  },
+  {
+    "id": "trivy",
+    "name": "Trivy",
+    "aliases": ["Trivy", "Snyk / Trivy", "Trivy & TruffleHog"],
+    "category": "Vulnerability & Config Scanner",
+    "track": "Hands-On Lab",
+    "summary": "Versatile open-source security scanner used to scan Docker container images for OS/library CVEs as well as Terraform, Kubernetes YAML, and filesystem misconfigurations.",
+    "howItWorks": "Inspects built container layers and IaC files against updated vulnerability databases and fails CI pipelines when CRITICAL or HIGH vulnerabilities are detected.",
+    "benefits": [
+      "Covers containers, OS packages, language dependencies, and IaC in one tool",
+      "Prevents vulnerable Docker images from reaching ACR or production VMs",
+      "Generates industry-standard SARIF reports for GitHub Security",
+      "Fast and easy to integrate in both GitHub Actions and Azure DevOps"
+    ],
+    "useCases": [
+      "Gating Docker builds before pushing to Azure Container Registry",
+      "Scanning Nginx / FastAPI / React containers and Terraform files"
+    ],
+    "searchKeyword": "Trivy"
+  },
+  {
+    "id": "trufflehog",
+    "name": "TruffleHog",
+    "aliases": ["TruffleHog"],
+    "category": "Secret Detection",
+    "track": "Hands-On Lab",
+    "summary": "Automated secret scanner that inspects code diffs and full Git commit history to detect accidentally committed API keys, Azure tokens, passwords, and private keys.",
+    "howItWorks": "Scans pull requests and repository history (`fetch-depth: 0`) using entropy analysis and pattern detectors, blocking merges immediately if verified credentials appear.",
+    "benefits": [
+      "Stops leaked secrets before they get merged into shared branches",
+      "Scans historical commits, not just the latest file snapshot",
+      "Reduces risk of unauthorized cloud access from accidental commits",
+      "Encourages safe secret storage in Azure Key Vault and CI Secrets"
+    ],
+    "useCases": [
+      "Continuous secret detection on every Pull Request",
+      "Auditing repositories before open-sourcing or client handover"
+    ],
+    "searchKeyword": "TruffleHog"
+  },
+  {
+    "id": "super-linter",
+    "name": "Super-Linter",
+    "aliases": ["Super-Linter", "Super-Linter & Terratest"],
+    "category": "Code Quality Automation",
+    "track": "Hands-On Lab",
+    "summary": "Multi-language linting workflow that enforces clean, consistent syntax and formatting across YAML pipelines, Terraform HCL, JSON, Dockerfiles, Bash scripts, and Markdown.",
+    "howItWorks": "Runs language-specific linters automatically inside CI Pull Requests on modified files so repositories stay clean regardless of which editor each engineer uses.",
+    "benefits": [
+      "Catches broken YAML indentation or shell script bugs before runtime",
+      "Enforces uniform code style across multi-language DevOps repos",
+      "Reduces trivial formatting comments during peer code reviews",
+      "Improves long-term maintainability of automation repositories"
+    ],
+    "useCases": [
+      "Validating GitHub Actions YAML, Dockerfiles, and Bash deploy scripts",
+      "Maintaining clean multi-repo DevOps codebases"
+    ],
+    "searchKeyword": "TruffleHog"
+  },
+  {
+    "id": "terratest",
+    "name": "Terratest",
+    "aliases": ["Terratest"],
+    "category": "Infrastructure Testing",
+    "track": "Hands-On Lab",
+    "summary": "Go-based automated testing framework that deploys real Terraform modules into a sandbox Azure environment, asserts expected outputs and behavior, and cleans up automatically.",
+    "howItWorks": "Executes `terraform init` and `apply`, verifies real Azure resource IDs or HTTP responses in Go, and runs `defer terraform.Destroy` so no test resources remain behind.",
+    "benefits": [
+      "Proves Terraform modules actually provision cleanly against real Azure APIs",
+      "Catches runtime dependency or quota errors static linters cannot see",
+      "Automatic `defer terraform.Destroy` avoids leftover sandbox cloud bills",
+      "Gives high confidence before releasing shared Terraform module updates"
+    ],
+    "useCases": [
+      "Integration testing reusable VNet, Subnet, and NSG Terraform modules",
+      "Verifying Preprod module behavior automatically in CI"
+    ],
+    "searchKeyword": "Terratest"
+  },
+  {
+    "id": "docker",
+    "name": "Docker & Multi-Stage Containers",
+    "aliases": ["Docker", "Docker Desktop", "Dockerfile", "Docker & Nginx"],
+    "category": "Containerization",
+    "track": "Hands-On & Labs",
+    "summary": "Container platform used to package React apps, FastAPI backends, and Nginx web servers into portable, multi-stage images verified locally in Docker Desktop and deployed cleanly to cloud hosts.",
+    "howItWorks": "A multi-stage `Dockerfile` compiles code in a temporary builder image and copies only final production artifacts into a lean runtime image, using `.dockerignore` for fast, clean builds.",
+    "benefits": [
+      "Eliminates 'works on my machine' discrepancies across laptops and Linux VMs",
+      "Multi-stage builds keep production images small and fast to deploy",
+      "`--restart unless-stopped` recovers services automatically after VM reboots",
+      "Makes rolling out updates or reverting tags simple and predictable"
+    ],
+    "useCases": [
+      "Containerizing CloudOpsPro, Axion-Telemetry, and Docker-New web apps",
+      "Testing port mappings and Nginx routing locally before Azure VM deployment"
+    ],
+    "searchKeyword": "Docker"
+  },
+  {
+    "id": "nginx",
+    "name": "Nginx",
+    "aliases": ["Nginx"],
+    "category": "Web Server & Reverse Proxy",
+    "track": "Hands-On & Labs",
+    "summary": "High-performance web server and reverse proxy used inside containers and Linux hosts to serve React/Vite static bundles, enable gzip compression, cache assets, and route API traffic.",
+    "howItWorks": "Listens on port 80/443 using `nginx.conf`, serves compressed static files from `/usr/share/nginx/html`, falls back SPA routes to `index.html`, and proxies backend requests cleanly.",
+    "benefits": [
+      "Serves static React/Vite bundles with very low memory usage",
+      "Built-in gzip compression and immutable asset caching speed up page loads",
+      "`try_files $uri /index.html` fixes 404 errors on SPA route refreshes",
+      "Can act as a clean reverse proxy in front of FastAPI/Node backends"
+    ],
+    "useCases": [
+      "Serving `nextops-dashboard` and `CloudOpsPro` frontend containers",
+      "Reverse proxying backend API services on Azure Linux VMs"
+    ],
+    "searchKeyword": "Nginx"
+  },
+  {
+    "id": "fastapi",
+    "name": "FastAPI (Python)",
+    "aliases": ["FastAPI (Python)", "FastAPI", "Python"],
+    "category": "Backend API Service",
+    "track": "Personal Project / Lab",
+    "summary": "Modern, high-speed Python web framework used in `nextops-ingestion-service` to build telemetry ingestion APIs, query endpoints, automatic OpenAPI docs, and container health checks.",
+    "howItWorks": "Runs via Uvicorn inside Docker, validates incoming JSON payloads using Pydantic/models (`models.py`), and reads/writes data to PostgreSQL via `database.py`.",
+    "benefits": [
+      "High async performance ideal for telemetry ingestion and microservice APIs",
+      "Automatic request/response schema validation prevents bad data",
+      "Built-in `/docs` OpenAPI specification makes testing endpoints easy",
+      "Clean Dockerization and fast `/health` endpoints for CI/CD checks"
+    ],
+    "useCases": [
+      "Axion Telemetry ingestion and query microservice backend",
+      "AIOps / MCP diagnostic API services"
+    ],
+    "searchKeyword": "Axion"
+  },
+  {
+    "id": "postgresql",
+    "name": "PostgreSQL Flexible Server & SQL Migrations",
+    "aliases": ["PostgreSQL Flexible Server", "PostgreSQL", "Azure SQL", "SQL Migrations", "SQL Migrations & Rollback"],
+    "category": "Managed Relational Database",
+    "track": "Personal Project / Lab",
+    "summary": "Managed Azure relational database paired with versioned SQL migration scripts (`01-extensions.sql`, `02-telemetry.sql`, `migrate.py`) and automated `rollback.sql` safety.",
+    "howItWorks": "Terraform provisions the managed PostgreSQL Flexible Server, and CI/CD runs ordered SQL migrations before backend API containers connect over encrypted endpoints.",
+    "benefits": [
+      "Versioned SQL migrations keep Dev, Preprod, and Prod schemas identical",
+      "`rollback.sql` provides a tested recovery path if a schema change fails",
+      "Managed Azure backups, patching, and high availability reduce DBA toil",
+      "Persists telemetry data safely across container restarts and updates"
+    ],
+    "useCases": [
+      "Storing industrial telemetry data in `nextops-database`",
+      "Automated schema upgrades inside CI/CD deployment pipelines"
+    ],
+    "searchKeyword": "Axion"
+  },
+  {
+    "id": "react-vite",
+    "name": "React + Vite",
+    "aliases": ["React + Vite", "React + TypeScript + Vite", "React"],
+    "category": "Frontend Application",
+    "track": "Hands-On & Labs",
+    "summary": "Modern component-based UI framework paired with Vite's ultra-fast bundler to build responsive dashboards (`nextops-dashboard`) and cloud engineering portals (`CloudOpsPro`).",
+    "howItWorks": "Modular React components and JSON data files compile via `vite build` into optimized static HTML/CSS/JS chunks served rapidly by Nginx.",
+    "benefits": [
+      "Fast development feedback and lean, tree-shaken production bundles",
+      "Clean component modularity makes updating UI and content easy",
+      "Zero server-side runtime needed in production—serves purely via Nginx"
+    ],
+    "useCases": [
+      "Real-time NextOps industrial telemetry monitoring dashboard",
+      "CloudOpsPro multi-page technical portfolio and knowledge base"
+    ],
+    "searchKeyword": "Docker"
+  },
+  {
+    "id": "azure-linux-vm-nsg",
+    "name": "Azure Linux VM & NSG",
+    "aliases": ["Azure Linux VM", "Azure NSG", "Linux & Windows", "Linux, Windows & Ansible", "Linux systemd & Bash", "Linux"],
+    "category": "Compute & OS Operations",
+    "track": "Hands-On (~5 yrs IT)",
+    "summary": "Ubuntu/RHEL Linux and Windows Server hosts running in Azure virtual networks, protected by Network Security Group (NSG) rules and managed via systemd, SSH, Bash, PowerShell, and Ansible.",
+    "howItWorks": "NSGs filter inbound/outbound traffic per subnet/NIC (allowing only required HTTP/HTTPS ports), while systemd and Docker keep workloads running reliably.",
+    "benefits": [
+      "Full OS control for Docker Engine, Nginx, and custom operational agents",
+      "NSGs enforce strict port-level isolation between network tiers",
+      "Bash, PowerShell, and Ansible automate repeatable server maintenance",
+      "Backed by ~5 years of practical IT & OS troubleshooting experience"
+    ],
+    "useCases": [
+      "Hosting Dockerized Nginx and FastAPI workloads on Azure Linux VMs",
+      "Routine Linux/Windows server administration, patching & log diagnostics"
+    ],
+    "searchKeyword": "Linux"
+  },
+  {
+    "id": "aks",
+    "name": "Azure Kubernetes Service (AKS)",
+    "aliases": ["AKS", "Kubernetes (AKS)", "Kubernetes", "AKS Concepts", "Kubernetes, AKS, Helm & Argo CD"],
+    "category": "Container Orchestration",
+    "track": "Conceptual Study & Lab",
+    "summary": "Microsoft Azure's managed Kubernetes service studied for orchestrating Pods, Deployments, Services, Ingress routing, and zero-downtime rolling updates across node pools.",
+    "howItWorks": "Azure manages the Kubernetes control plane (API server, etcd, scheduler), while engineers define declarative Deployments, Services, and readiness probes for containerized workloads.",
+    "benefits": [
+      "Automates container scheduling, self-healing, and horizontal scaling",
+      "Supports zero-downtime rolling updates and fast rollbacks",
+      "Integrates natively with ACR, Azure Monitor, and Application Gateway",
+      "Clearly practiced as a structured study & lab exploration track"
+    ],
+    "useCases": [
+      "Multi-service container orchestration study blueprints",
+      "Connecting CI/CD pipelines to automated rolling deployments"
+    ],
+    "searchKeyword": "Kubernetes"
+  },
+  {
+    "id": "helm",
+    "name": "Helm",
+    "aliases": ["Helm"],
+    "category": "Kubernetes Packaging",
+    "track": "Conceptual Study & Lab",
+    "summary": "Package manager for Kubernetes studied to template Deployment, Service, and Ingress YAML manifests cleanly across Dev, Preprod, and Production using `values.yaml`.",
+    "howItWorks": "Combines reusable Kubernetes templates with environment-specific `values.yaml` overrides and tracks release revisions for atomic upgrades and `helm rollback`.",
+    "benefits": [
+      "Eliminates copy-pasting long Kubernetes YAML files per environment",
+      "Tracks release revisions so rolling back a faulty deploy is one command",
+      "Pairs cleanly with Argo CD for declarative GitOps delivery"
+    ],
+    "useCases": [
+      "Parameterizing replicas, image tags, and probes across Dev/Preprod/Prod",
+      "Standardizing Kubernetes application chart deployments in lab studies"
+    ],
+    "searchKeyword": "Kubernetes"
+  },
+  {
+    "id": "sonarqube",
+    "name": "SonarQube",
+    "aliases": ["SonarQube"],
+    "category": "Code Quality & SAST",
+    "track": "Study & Pipeline Blueprint",
+    "summary": "Static code analysis platform used in CI/CD pipelines to detect bugs, code smells, security hotspots, and enforce automated Quality Gates before container packaging.",
+    "howItWorks": "Scans source code after build and unit tests, calculates code coverage and maintainability metrics, and fails the pipeline if quality thresholds are missed.",
+    "benefits": [
+      "Catches bugs, code smells, and security hotspots early in CI",
+      "Enforces consistent code quality standards across engineering teams",
+      "Prevents low-quality or untested code from reaching production"
+    ],
+    "useCases": [
+      "Automated CI Quality Gate before Docker image creation",
+      "Continuous technical-debt visibility for application teams"
+    ],
+    "searchKeyword": "DevSecOps"
+  },
+  {
+    "id": "prometheus-grafana",
+    "name": "Prometheus & Grafana",
+    "aliases": ["Prometheus & Grafana", "Prometheus", "Grafana", "Alerting"],
+    "category": "Observability & Metrics",
+    "track": "Personal Lab & Study",
+    "summary": "Open-source observability stack where Prometheus scrapes time-series metrics from servers and containers and Grafana visualizes CPU, memory, latency, and error dashboards.",
+    "howItWorks": "Node exporters and application `/metrics` endpoints expose real-time counters polled by Prometheus every 15s, powering PromQL alerts and visual Grafana panels.",
+    "benefits": [
+      "Real-time visibility into server CPU, memory, disk, and HTTP health",
+      "Detects resource bottlenecks before users experience slowdowns",
+      "Clean, customizable operational dashboards across environments"
+    ],
+    "useCases": [
+      "Monitoring Azure Linux VMs and container resource usage",
+      "Tracking end-to-end AKS / microservice health metrics in lab setups"
+    ],
+    "searchKeyword": "Prometheus"
+  },
+  {
+    "id": "aiops-mcp-rag",
+    "name": "AIOps, MCP Tooling & RAG Pipelines",
+    "aliases": ["AIOps, MCP & RAG", "MCP Tooling", "RAG Pipelines", "FastAPI Telemetry"],
+    "category": "AI & Platform Engineering",
+    "track": "Labs & Experiments",
+    "summary": "Hands-on exploration combining Model Context Protocol (MCP) tools, Retrieval-Augmented Generation (RAG) over DevOps runbooks, and FastAPI telemetry services for smarter diagnostics.",
+    "howItWorks": "Connects structured operational APIs via MCP and indexes architecture/troubleshooting runbooks via RAG so engineers get fast, context-aware root-cause guidance.",
+    "benefits": [
+      "Accelerates troubleshooting by matching symptoms to documented runbooks",
+      "Exposes telemetry queries safely through structured MCP interfaces",
+      "Bridges modern AI tooling with practical Azure & DevOps workflows"
+    ],
+    "useCases": [
+      "RAG-assisted troubleshooting over DevOps architecture notes",
+      "Querying Axion-Telemetry FastAPI endpoints via AI/MCP workflows"
+    ],
+    "searchKeyword": "Axion"
+  },
+  {
+    "id": "azure-migrate-backup",
+    "name": "Azure Migrate & Azure Backup",
+    "aliases": ["Azure Migrate", "Azure Backup", "Recovery Services Vault"],
+    "category": "Migration & Continuity",
+    "track": "Architecture & Lab",
+    "summary": "Microsoft Azure's native discovery, VMware replication, right-sizing, and snapshot backup suite used to plan and execute zero-guesswork server migrations and disaster recovery.",
+    "howItWorks": "An Azure Migrate appliance collects CPU/RAM/network dependencies from ESXi VMs, replicates disks continuously to Azure Storage, and enables test failovers before final cutover—paired with Azure Backup Vault retention.",
+    "benefits": [
+      "Discovers hidden TCP dependencies across Web, App, and SQL servers",
+      "Non-disruptive Test Failover validates boot health before live cutover",
+      "Right-sizes target Azure VM SKUs to prevent cloud overspending",
+      "Automated Recovery Services Vault backups protect workloads day one"
+    ],
+    "useCases": [
+      "20-server VMware ESXi discovery & dependency mapping",
+      "Pre-cutover delta replication and daily VM backup policies"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "azure-load-balancer",
+    "name": "Azure Load Balancer",
+    "aliases": ["Azure Load Balancer", "Internal Load Balancer"],
+    "category": "Layer-4 Traffic Distribution",
+    "track": "Architecture & Lab",
+    "summary": "High-throughput Layer-4 internal and external load balancer distributing TCP/UDP traffic across healthy Azure Virtual Machines with automated health probes.",
+    "howItWorks": "Listens on a private frontend IP inside the Backend subnet and forwards validated traffic only to VMs passing health probes—removing unhealthy instances automatically.",
+    "benefits": [
+      "Provides high availability across paired App and Web virtual machines",
+      "Health probes automatically stop sending traffic to failed nodes",
+      "Internal SKU keeps backend tier balancing 100% private inside the VNet",
+      "Supports zero-downtime rolling OS patching per instance"
+    ],
+    "useCases": [
+      "Balancing internal traffic between App Tier VMs (`10.2.2.x`)",
+      "Pairing with Application Gateway WAF in Three-Tier architectures"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "azure-finops",
+    "name": "Azure Cost Management & FinOps",
+    "aliases": ["Azure Cost Management", "Power BI", "FinOps"],
+    "category": "Cloud Cost Governance",
+    "track": "Portfolio Lab & Automation",
+    "summary": "Azure FinOps tooling combining native Azure Cost Management budgets, Python/Azure CLI resource audits, tag-based allocation, and Power BI cost reporting.",
+    "howItWorks": "Queries subscription usage APIs via Azure CLI/Python to flag idle disks, unattached Public IPs, and oversized VMs while enforcing budget alerts and cost-center tags.",
+    "benefits": [
+      "Identifies idle compute, orphaned disks, and unused Public IPs quickly",
+      "Triggers automated alerts before monthly cloud spending crosses budget thresholds",
+      "Enables accurate cost chargeback per team using mandatory resource tags",
+      "Visualizes monthly spend trends cleanly in Power BI & Azure dashboards"
+    ],
+    "useCases": [
+      "Auditing Dev/QA VM auto-shutdown & orphaned disk cleanup",
+      "Building tag-grouped monthly cost allocation reports"
+    ],
+    "searchKeyword": "Azure"
+  },
+  {
+    "id": "powershell-automation",
+    "name": "PowerShell & Azure Automation",
+    "aliases": ["PowerShell", "Azure Automation"],
+    "category": "Automation & Scripting",
+    "track": "Hands-On (~5 yrs IT)",
+    "summary": "Cross-platform PowerShell (`Az` module) and Azure Automation runbooks used to schedule backups, audit Azure Policy compliance, manage Windows/Linux servers, and orchestrate VM maintenance.",
+    "howItWorks": "Runbooks authenticate via Managed Identity in Azure Automation and execute repeatable PowerShell scripts on schedules or alert webhooks without manual RDP logins.",
+    "benefits": [
+      "Automates repetitive Windows Server and Azure operational checks",
+      "Runs safely via Managed Identity with zero hardcoded admin passwords",
+      "Generates consistent compliance, backup, and patch reports",
+      "Leverages ~5 years of practical Windows & IT administration skills"
+    ],
+    "useCases": [
+      "Validating Recovery Services Vault restore points & DR reports",
+      "Scheduling pre/post VM patch automation hooks"
+    ],
+    "searchKeyword": "Linux"
+  },
+  {
+    "id": "argocd-gitops",
+    "name": "Argo CD (GitOps)",
+    "aliases": ["Argo CD", "GitOps"],
+    "category": "GitOps Continuous Delivery",
+    "track": "Study & Lab Exploration",
+    "summary": "Declarative GitOps continuous delivery controller for Kubernetes that continuously compares live cluster state against Git manifests, automatically syncing approved changes and detecting drift.",
+    "howItWorks": "Watches a Git repository containing Helm charts or Kubernetes YAML; whenever a commit is merged or manual drift occurs in the cluster, Argo CD syncs or highlights out-of-sync resources.",
+    "benefits": [
+      "Uses Git as the single source of truth for cluster deployments",
+      "Automatically detects configuration drift if someone edits live manifests",
+      "Provides one-click visual rollback to any prior Git commit",
+      "Reduces direct `kubectl` cluster access needed by CI runners"
+    ],
+    "useCases": [
+      "Continuous sync of Helm applications onto Kubernetes clusters",
+      "Instant Git-backed rollback during release regressions"
+    ],
+    "searchKeyword": "Kubernetes"
+  },
+  {
+    "id": "azure-update-manager",
+    "name": "Azure Update Manager",
+    "aliases": ["Azure Update Manager", "Patch Management"],
+    "category": "OS Patch & Maintenance",
+    "track": "Portfolio Lab & Ops",
+    "summary": "Unified Azure service to assess missing OS updates across Windows and Linux VMs, orchestrate scheduled maintenance windows, and generate centralized patch compliance reports.",
+    "howItWorks": "Continuously scans subscribed Azure VMs without requiring a separate Log Analytics agent overhead, evaluates security/critical patch status, and installs updates in defined reboot windows.",
+    "benefits": [
+      "Detects outdated Windows and Linux packages across multiple VMs centrally",
+      "Restricts reboots to approved maintenance windows to protect uptime",
+      "Generates compliance reports and alert notifications after patch cycles",
+      "Works consistently across Dev, Preprod, and Production VM fleets"
+    ],
+    "useCases": [
+      "Automated monthly Windows & Linux security patching across Azure VMs",
+      "Pre-patch Azure Backup checks & post-patch email/Teams reporting"
+    ],
+    "searchKeyword": "Linux"
+  }
+]

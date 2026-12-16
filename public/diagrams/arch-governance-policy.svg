@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#050b16"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · CLOUD GOVERNANCE &amp; SECURITY</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Azure Governance &amp; Compliance Automation</text>
+  <rect x="920" y="37" width="230" height="32" rx="16" fill="#0d223d" stroke="#38bdf8"/>
+  <text x="1035" y="58" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">AZURE POLICY · RBAC · TERRAFORM</text>
+
+  <!-- Col 1: Deployment Sources -->
+  <rect x="34" y="122" width="248" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="158" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. IDENTITY &amp; REQUEST SOURCE</text>
+  <rect x="54" y="180" width="208" height="170" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="210" fill="#7dd3fc" font-size="14" font-weight="700">Microsoft Entra ID &amp; RBAC</text>
+  <text x="72" y="236" fill="#cfe0f5" font-size="12">• Scoped Reader / Contributor</text>
+  <text x="72" y="258" fill="#cfe0f5" font-size="12">• Managed Identities for Apps</text>
+  <text x="72" y="280" fill="#cfe0f5" font-size="12">• Controls WHO can deploy</text>
+  <text x="72" y="316" fill="#34d399" font-size="12" font-weight="700">✓ Zero permanent Owner</text>
+
+  <rect x="54" y="376" width="208" height="190" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="72" y="406" fill="#c7d2fe" font-size="14" font-weight="700">Terraform Policy IaC</text>
+  <text x="72" y="434" fill="#94a8c2" font-size="12">• `policies.tf` &amp; `rbac.tf`</text>
+  <text x="72" y="456" fill="#94a8c2" font-size="12">• Portal, CLI &amp; CI/CD requests</text>
+  <text x="72" y="478" fill="#94a8c2" font-size="12">• Evaluated by ARM Gate</text>
+
+  <path d="M284 350 H340" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="340,343 354,350 340,357" fill="#38bdf8"/>
+
+  <!-- Col 2: Azure Policy Gate -->
+  <rect x="356" y="122" width="430" height="470" rx="14" fill="#0b172a" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="571" y="152" fill="#fde68a" font-size="12" font-weight="700" text-anchor="middle">2. AZURE POLICY GUARDRAILS (WHAT IS ALLOWED)</text>
+
+  <rect x="380" y="178" width="382" height="84" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="400" y="206" fill="#5eead4" font-size="14" font-weight="700">Rule 1: Restrict Allowed Azure Regions</text>
+  <text x="400" y="232" fill="#cfe0f5" font-size="12">Blocks accidental resource deploys outside approved compliance regions</text>
+
+  <rect x="380" y="276" width="382" height="84" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="400" y="304" fill="#7dd3fc" font-size="14" font-weight="700">Rule 2: Enforce Mandatory Resource Tags</text>
+  <text x="400" y="330" fill="#cfe0f5" font-size="12">Requires `Environment`, `CostCenter`, and `Owner` on every RG/resource</text>
+
+  <rect x="380" y="374" width="382" height="84" rx="10" fill="#0e2038" stroke="#f43f5e"/>
+  <text x="400" y="402" fill="#fda4af" font-size="14" font-weight="700">Rule 3: Deny Anonymous Public Storage / Open DB</text>
+  <text x="400" y="428" fill="#cfe0f5" font-size="12">Prevents unencrypted storage blobs or 0.0.0.0/0 SQL exposure</text>
+
+  <rect x="380" y="472" width="382" height="94" rx="10" fill="#081322" stroke="#fbbf24"/>
+  <text x="400" y="502" fill="#fde68a" font-size="13.5" font-weight="700">Safe Rollout Strategy: Audit -&gt; Remediate -&gt; Deny</text>
+  <text x="400" y="528" fill="#94a8c2" font-size="12">Evaluates compliance across Management Groups &amp; Subscriptions</text>
+
+  <path d="M788 350 H844" stroke="#34d399" stroke-width="3"/>
+  <polygon points="844,343 858,350 844,357" fill="#34d399"/>
+
+  <!-- Col 3: PowerShell Reporting -->
+  <rect x="860" y="122" width="306" height="470" rx="14" fill="#0b172a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="1013" y="152" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">3. COMPLIANCE &amp; AUDIT OUTPUT</text>
+
+  <rect x="884" y="180" width="258" height="185" rx="10" fill="#0e2038" stroke="#34d399"/>
+  <text x="904" y="210" fill="#6ee7b7" font-size="14.5" font-weight="700">PowerShell Audit Scripts</text>
+  <text x="904" y="236" fill="#cfe0f5" font-size="12">• `Get-AzPolicyState` summary</text>
+  <text x="904" y="258" fill="#cfe0f5" font-size="12">• Flags NonCompliant items</text>
+  <text x="904" y="280" fill="#cfe0f5" font-size="12">• Exports clean CSV scorecard</text>
+  <text x="904" y="324" fill="#34d399" font-size="12" font-weight="700">✓ Continuous audit readiness</text>
+
+  <rect x="884" y="388" width="258" height="178" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="904" y="418" fill="#7dd3fc" font-size="14.5" font-weight="700">Outcome Benefits</text>
+  <text x="904" y="446" fill="#cfe0f5" font-size="12">• Stops non-compliant builds</text>
+  <text x="904" y="470" fill="#cfe0f5" font-size="12">• Clear cost &amp; owner tracking</text>
+  <text x="904" y="494" fill="#cfe0f5" font-size="12">• Zero bypass via Portal or IaC</text>
+
+  <text x="34" y="662" fill="#38bdf8" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Azure Policy Initiatives  ·  RBAC &amp; Managed Identity  ·  Terraform IaC  ·  PowerShell Compliance Reports</text>
+</svg>

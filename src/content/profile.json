@@ -1,0 +1,175 @@
+{
+  "brand": "CloudOpsPro",
+  "ownerName": "Amol Khilari",
+  "location": "Pune, Maharashtra, India",
+  "domain": "cloudopspro.com",
+  "role": "Azure Cloud, DevSecOps & AI Platform Consulting",
+  "experienceSummary": "~5 Years IT, Azure Cloud & DevOps Engineering Practice",
+  "email": "amol.khilari1231@gmail.com",
+  "phone": "9130658696",
+  "phoneHref": "tel:9130658696",
+  "githubUrl": "https://github.com/amolkhilari1231-sys",
+  "linkedinUrl": "https://www.linkedin.com/in/amol-khilari-400b11375/",
+  "headline": "Architecting Zero-Trust Azure Cloud, DevSecOps & Next-Gen AIOps.",
+  "bio": "CloudOpsPro is an Azure Cloud and DevOps engineering & consulting practice built around ~5 years of IT operations, Microsoft Azure infrastructure, modular Terraform automation, DevSecOps pipelines, Docker container deployments, and hands-on AIOps / MCP / telemetry experiments.",
+  "honestyNote": "Every implementation across this platform clearly distinguishes hands-on engineering practice, personal cloud & GitHub labs, and active conceptual study — without fabricated client metrics or unverified claims.",
+  "typingTaglines": [
+    "Architecting Zero-Trust Azure Foundations.",
+    "Automating Terraform & DevSecOps Pipelines.",
+    "Deploying Axion Telemetry & NextOps Platforms.",
+    "Experimenting with AIOps, MCP & RAG Tooling."
+  ],
+  "aiTechPillars": [
+    {
+      "id": "aiops-mcp",
+      "toolId": "aiops-mcp-rag",
+      "badge": "AI & NEXT-GEN OPS",
+      "title": "AIOps, MCP & RAG Pipelines",
+      "desc": "Model Context Protocol (MCP) tooling, RAG runbook workflows, and FastAPI telemetry services for intelligent diagnostics.",
+      "tags": ["MCP Tooling", "RAG Pipelines", "FastAPI Telemetry", "Python Automation"]
+    },
+    {
+      "id": "azure-zerotrust",
+      "toolId": "azure-cloud",
+      "badge": "CLOUD INFRASTRUCTURE",
+      "title": "Azure Zero-Trust & Landing Zones",
+      "desc": "Hub-and-Spoke VNets, Application Gateway, Azure Firewall, NAT Gateway, Bastion, and Key Vault secrets isolation.",
+      "tags": ["Azure Landing Zone", "Hub-Spoke 3-Tier", "Key Vault", "Bastion & Firewall"]
+    },
+    {
+      "id": "terraform-devsecops",
+      "toolId": "terraform",
+      "badge": "IAC & DEVSECOPS",
+      "title": "Modular Terraform & Shift-Left Gates",
+      "desc": "Reusable root/child HCL modules backed by Azure Blob Versioning and scanned with TFLint, tfsec, Trivy, TruffleHog & Terratest.",
+      "tags": ["Terraform Modules", "tfsec & TFLint", "Trivy & TruffleHog", "Terratest"]
+    },
+    {
+      "id": "containers-fullstack",
+      "toolId": "docker-nginx",
+      "badge": "CONTAINERS & RUNTIME",
+      "title": "Docker, Nginx & Multi-Tier Apps",
+      "desc": "Multi-stage container builds, Nginx reverse proxies, PostgreSQL migrations, Linux/Windows server ops, and AKS study tracks.",
+      "tags": ["Docker & Nginx", "PostgreSQL", "Linux & Windows", "Kubernetes / Helm"]
+    }
+  ],
+  "featuredRepos": [
+    {
+      "name": "Axion-Telemetry",
+      "stack": "HCL · Python · TypeScript",
+      "badge": "One-Click CD + Telemetry",
+      "description": "Automated one-click continuous delivery & Terraform IaC orchestrating PostgreSQL Flexible Server, FastAPI ingestion/query backends, and React + Vite telemetry dashboard.",
+      "url": "https://github.com/amolkhilari1231-sys/Axion-Telemetry",
+      "relatedProjectId": "axion-telemetry-platform"
+    },
+    {
+      "name": "Azure-enterprises-zone",
+      "stack": "HCL · Terraform",
+      "badge": "Enterprise Landing Zone",
+      "description": "Production-style Microsoft Azure Enterprise Landing Zone built with modular Terraform, network segmentation, and GitHub Actions CI validation.",
+      "url": "https://github.com/amolkhilari1231-sys/Azure-enterprises-zone",
+      "relatedProjectId": "hub-spoke-azure-landing-zone"
+    },
+    {
+      "name": "3-tier-application-nextops",
+      "stack": "HCL · NextOps-Infra",
+      "badge": "3-Tier Cloud Architecture",
+      "description": "Multi-environment Dev, QA, and Prod Azure infrastructure with isolated Frontend, Backend, and Database tiers plus NextOps ingestion & dashboard services.",
+      "url": "https://github.com/amolkhilari1231-sys/3-tier-application-nextops",
+      "relatedProjectId": "terraform-devsecops-cicd-pipeline"
+    },
+    {
+      "name": "Docker-New & Terraform-Modules",
+      "stack": "Docker · HCL · Security",
+      "badge": "Containers & Reusable IaC",
+      "description": "Multi-stage Docker & Nginx VM deployments paired with reusable Azure Terraform modules and OWASP DevSecOps pipeline guidelines.",
+      "url": "https://github.com/amolkhilari1231-sys/Terraform-Modules",
+      "relatedProjectId": "docker-nginx-azure-linux-vm"
+    }
+  ],
+  "experienceTracks": [
+    {
+      "id": "pro-it-cloud",
+      "badge": "Hands-On IT & Cloud/DevOps Foundation",
+      "period": "~5 Years IT Experience",
+      "title": "Systems Operations, Azure Infrastructure & DevOps Automation",
+      "summary": "Practical experience across Linux & Windows Server administration, Microsoft Azure networking/compute provisioning, Terraform IaC automation, Docker containerization, and CI/CD pipelines.",
+      "highlights": [
+        "Provisioned and maintained Azure Resource Groups, VNets, Subnets, NSGs, VMs, and Storage Accounts",
+        "Automated infrastructure deployments using reusable Terraform modules and Azure Storage remote state",
+        "Implemented CI/CD pipelines across Azure DevOps and GitHub Actions with branching and environment gates",
+        "Administered Linux and Windows Server workloads, networking diagnostics, patching, and service reliability"
+      ]
+    },
+    {
+      "id": "personal-labs",
+      "badge": "Technical Labs & GitHub Projects",
+      "period": "22 Public GitHub Repos",
+      "title": "Axion Telemetry, NextOps, Landing Zones & DevSecOps Experiments",
+      "summary": "Hands-on builds published on GitHub covering one-click Terraform + FastAPI + PostgreSQL telemetry systems, 3-tier Azure architectures, and automated security checks.",
+      "highlights": [
+        "Built Axion-Telemetry & NextOps one-click Terraform + PostgreSQL + FastAPI + React/Nginx deployment labs",
+        "Built Hub-and-Spoke 3-tier network topology with Azure Firewall, NAT Gateway, Bastion, and Application Gateway",
+        "Integrated tfsec, TFLint, Trivy, TruffleHog, Super-Linter, and Terratest checks into automated PR pipelines",
+        "Explored AIOps, MCP tooling, RAG pipelines, Ansible playbooks, and Prometheus + Grafana observability"
+      ]
+    },
+    {
+      "id": "conceptual-study",
+      "badge": "Learning Journey & Study Track",
+      "period": "Active Exploration",
+      "title": "Kubernetes (AKS), Helm & GitOps (Argo CD) Concepts",
+      "summary": "Structured technical study and sandbox exploration of container orchestration and declarative GitOps patterns (clearly separated from production implementations).",
+      "highlights": [
+        "Kubernetes core objects: Control Plane, Nodes, Pods, Deployments, Services, and Ingress concepts",
+        "Azure Kubernetes Service (AKS) architecture: system/user node pools, ACR integration, and RBAC concepts",
+        "Helm chart templating for parameterized Kubernetes manifests and release rollbacks",
+        "Argo CD pull-based GitOps synchronization and drift remediation concepts"
+      ]
+    }
+  ],
+  "domains": [
+    {
+      "id": "azure",
+      "title": "Azure Cloud Infrastructure",
+      "track": "Hands-On & Labs",
+      "summary": "Resource Groups, VNets, Subnets, NSGs, Azure Firewall, NAT Gateway, Application Gateway, Azure Bastion, VMs, Storage Accounts, and Hub-and-Spoke Landing Zones."
+    },
+    {
+      "id": "terraform",
+      "title": "Terraform & Infrastructure as Code",
+      "track": "Hands-On & Labs",
+      "summary": "Root & child modules, variables/outputs/tfvars, Azure Storage remote backend, blob versioning, state locking, validation, and CI/CD automation."
+    },
+    {
+      "id": "cicd",
+      "title": "CI/CD Pipeline Implementation",
+      "track": "Hands-On & Labs",
+      "summary": "Azure DevOps YAML & GitHub Actions workflows, Preprod/Prod environment approvals, Git branching strategy, and automated Terraform apply pipelines."
+    },
+    {
+      "id": "devsecops",
+      "title": "DevSecOps & Security Automation",
+      "track": "Hands-On & Labs",
+      "summary": "tfsec, Trivy, TFLint, TruffleHog secret scanning, Super-Linter, and Terratest automated quality and compliance gates."
+    },
+    {
+      "id": "docker",
+      "title": "Docker & Containerization",
+      "track": "Hands-On & Labs",
+      "summary": "Docker Desktop, multi-stage Dockerfiles, image builds, port mapping, Nginx reverse proxy containers, and Azure Linux VM deployments."
+    },
+    {
+      "id": "sysadmin",
+      "title": "Linux & Windows Server Administration",
+      "track": "Hands-On IT Foundation",
+      "summary": "Systemd services, SSH hardening, firewall/UFW rules, disk & process diagnostics, IIS/AD basics, PowerShell automation, and log troubleshooting."
+    },
+    {
+      "id": "kubernetes",
+      "title": "Kubernetes, GitOps, Ansible & Monitoring",
+      "track": "Labs & Conceptual Study",
+      "summary": "Kubernetes & AKS concepts (Pods, Deployments, Services), Helm, Argo CD concepts, Ansible playbooks, Prometheus metrics, and Grafana dashboards."
+    }
+  ]
+}

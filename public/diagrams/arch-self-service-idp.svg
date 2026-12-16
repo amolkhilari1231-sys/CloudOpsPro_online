@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#050b16"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#818cf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · INTERNAL DEVELOPER PLATFORM (IDP)</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Self-Service DevOps Platform Architecture</text>
+  <rect x="915" y="37" width="235" height="32" rx="16" fill="#0d223d" stroke="#818cf8"/>
+  <text x="1032" y="58" fill="#c7d2fe" font-size="12" font-weight="700" text-anchor="middle">REACT · PYTHON · TERRAFORM · CI/CD</text>
+
+  <!-- Step 1: React Self-Service UI -->
+  <rect x="34" y="122" width="255" height="470" rx="14" fill="#0b172a" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="161" y="152" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">1. DEVELOPER PORTAL (REACT)</text>
+  <rect x="54" y="180" width="215" height="225" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="210" fill="#edf4ff" font-size="14.5" font-weight="700">Golden Path Request Form</text>
+  <text x="72" y="238" fill="#cfe0f5" font-size="12">• Select Env: Dev / QA Sandbox</text>
+  <text x="72" y="262" fill="#cfe0f5" font-size="12">• Approved SKU: B2ms / D2s_v5</text>
+  <text x="72" y="286" fill="#cfe0f5" font-size="12">• OS Image: Ubuntu / Windows</text>
+  <text x="72" y="310" fill="#cfe0f5" font-size="12">• TTL Expiry: 3 / 7 / 14 Days</text>
+  <rect x="72" y="338" width="178" height="36" rx="18" fill="#0ea5e9"/>
+  <text x="161" y="361" fill="#04101c" font-size="12" font-weight="800" text-anchor="middle">Provision Sandbox</text>
+
+  <rect x="54" y="426" width="215" height="140" rx="10" fill="#081322" stroke="#2dd4bf"/>
+  <text x="72" y="456" fill="#5eead4" font-size="13.5" font-weight="700">Entra ID Authenticated</text>
+  <text x="72" y="482" fill="#94a8c2" font-size="12">Devs need zero Azure Portal</text>
+  <text x="72" y="502" fill="#94a8c2" font-size="12">write rights—zero HCL needed.</text>
+
+  <path d="M291 350 H346" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="346,343 360,350 346,357" fill="#38bdf8"/>
+
+  <!-- Step 2: Python Backend + Terraform CI/CD -->
+  <rect x="362" y="122" width="420" height="470" rx="14" fill="#0b172a" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="572" y="152" fill="#c7d2fe" font-size="12" font-weight="700" text-anchor="middle">2. GUARDRAILED API &amp; TERRAFORM AUTOMATION</text>
+
+  <rect x="386" y="180" width="372" height="175" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="406" y="210" fill="#c7d2fe" font-size="15" font-weight="700">Python FastAPI Platform Service</text>
+  <text x="406" y="238" fill="#cfe0f5" font-size="12">• Validates SKU allow-list &amp; per-user quota</text>
+  <text x="406" y="262" fill="#cfe0f5" font-size="12">• Injects mandatory Owner + ExpireOn tags</text>
+  <text x="406" y="286" fill="#cfe0f5" font-size="12">• Dispatches CI workflow via GitHub/ADO API</text>
+  <text x="406" y="324" fill="#34d399" font-size="12" font-weight="700">✓ Stops unauthorized oversized VMs</text>
+
+  <rect x="386" y="378" width="372" height="188" rx="10" fill="#0e2038" stroke="#2dd4bf"/>
+  <text x="406" y="408" fill="#5eead4" font-size="15" font-weight="700">Terraform CI/CD &amp; Azure API</text>
+  <text x="406" y="436" fill="#cfe0f5" font-size="12">• Isolated state key: `sandbox-{req_id}.tfstate`</text>
+  <text x="406" y="460" fill="#cfe0f5" font-size="12">• Runs `tfsec` + `plan` + `apply` via OIDC</text>
+  <text x="406" y="484" fill="#cfe0f5" font-size="12">• Streams status updates from Azure API</text>
+  <text x="406" y="530" fill="#7dd3fc" font-size="12" font-weight="700">Parallel sandbox deploys never lock each other</text>
+
+  <path d="M784 350 H840" stroke="#2dd4bf" stroke-width="3"/>
+  <polygon points="840,343 854,350 840,357" fill="#2dd4bf"/>
+
+  <!-- Step 3: Dashboard & TTL Cleanup -->
+  <rect x="856" y="122" width="310" height="470" rx="14" fill="#0b172a" stroke="#34d399" stroke-width="1.5"/>
+  <text x="1011" y="152" fill="#6ee7b7" font-size="12" font-weight="700" text-anchor="middle">3. STATUS &amp; AUTO CLEANUP</text>
+
+  <rect x="880" y="180" width="262" height="185" rx="10" fill="#0e2038" stroke="#34d399"/>
+  <text x="900" y="210" fill="#6ee7b7" font-size="15" font-weight="700">Deployment Status UI</text>
+  <text x="900" y="238" fill="#cfe0f5" font-size="12">• Live Queued -&gt; Running -&gt; Ready</text>
+  <text x="900" y="262" fill="#cfe0f5" font-size="12">• Shows private IP &amp; Bastion link</text>
+  <text x="900" y="286" fill="#cfe0f5" font-size="12">• One-click manual Destroy option</text>
+
+  <rect x="880" y="388" width="262" height="178" rx="10" fill="#0e2038" stroke="#fbbf24"/>
+  <text x="900" y="418" fill="#fde68a" font-size="15" font-weight="700">Automated TTL Cleanup</text>
+  <text x="900" y="446" fill="#cfe0f5" font-size="12">• Daily cron checks `ExpireOn` tag</text>
+  <text x="900" y="470" fill="#cfe0f5" font-size="12">• Runs `terraform destroy` on expiry</text>
+  <text x="900" y="494" fill="#cfe0f5" font-size="12">• Strictly isolated to Sandbox RGs</text>
+
+  <text x="34" y="662" fill="#818cf8" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">React Portal  ·  Python API  ·  Terraform Isolated State  ·  Azure API  ·  CI/CD TTL Teardown</text>
+</svg>

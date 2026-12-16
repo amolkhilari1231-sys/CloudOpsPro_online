@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" font-family="Segoe UI, system-ui, sans-serif">
+  <rect width="1200" height="700" fill="#050b16"/>
+  <rect x="28" y="22" width="1144" height="62" rx="12" fill="#0c1f38" stroke="#23436b"/>
+  <text x="52" y="50" fill="#38bdf8" font-size="13" font-weight="700" letter-spacing="1.5">CLOUDOPSPRO · RELEASE ENGINEERING ARCHITECTURE</text>
+  <text x="52" y="72" fill="#edf4ff" font-size="21" font-weight="800">Zero-Downtime Application Deployment (Blue-Green &amp; Rolling)</text>
+  <rect x="920" y="37" width="230" height="32" rx="16" fill="#0d223d" stroke="#38bdf8"/>
+  <text x="1035" y="58" fill="#7dd3fc" font-size="12" font-weight="700" text-anchor="middle">DOCKER · K8S · HELM · AZURE DEVOPS</text>
+
+  <!-- Step 1: Azure DevOps + Docker -->
+  <rect x="34" y="122" width="250" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="159" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">1. BUILD &amp; HELM PACKAGING</text>
+  <rect x="54" y="180" width="210" height="170" rx="10" fill="#0e2038" stroke="#38bdf8"/>
+  <text x="72" y="210" fill="#edf4ff" font-size="14" font-weight="700">Azure DevOps Pipeline</text>
+  <text x="72" y="236" fill="#94a8c2" font-size="12">• Build Docker image (v1.1)</text>
+  <text x="72" y="258" fill="#94a8c2" font-size="12">• Tag immutable version</text>
+  <text x="72" y="280" fill="#94a8c2" font-size="12">• Run unit &amp; scan checks</text>
+  <text x="72" y="314" fill="#34d399" font-size="12" font-weight="700">✓ Never uses :latest tag</text>
+
+  <rect x="54" y="376" width="210" height="190" rx="10" fill="#0e2038" stroke="#818cf8"/>
+  <text x="72" y="406" fill="#c7d2fe" font-size="14" font-weight="700">Helm Release Chart</text>
+  <text x="72" y="434" fill="#cfe0f5" font-size="12">• Tracks release revisions</text>
+  <text x="72" y="456" fill="#cfe0f5" font-size="12">• Sets `maxUnavailable: 0`</text>
+  <text x="72" y="478" fill="#cfe0f5" font-size="12">• Parameterized slot labels</text>
+  <text x="72" y="520" fill="#a5b4fc" font-size="12" font-weight="700">1-command `helm rollback`</text>
+
+  <path d="M286 350 H342" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="342,343 356,350 342,357" fill="#38bdf8"/>
+
+  <!-- Step 2: Kubernetes Router -->
+  <rect x="358" y="122" width="228" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="472" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">2. TRAFFIC SWITCH</text>
+  <rect x="378" y="235" width="188" height="230" rx="12" fill="#0e2038" stroke="#38bdf8" stroke-width="2"/>
+  <text x="472" y="270" fill="#7dd3fc" font-size="15" font-weight="700" text-anchor="middle">Ingress / Service</text>
+  <text x="472" y="294" fill="#94a8c2" font-size="12" text-anchor="middle">Live Production Users</text>
+  <rect x="396" y="318" width="152" height="54" rx="8" fill="#081322" stroke="#2dd4bf"/>
+  <text x="472" y="342" fill="#5eead4" font-size="12" font-weight="700" text-anchor="middle">Selector Switch</text>
+  <text x="472" y="360" fill="#94a8c2" font-size="11" text-anchor="middle">Blue v1.0 -&gt; Green v1.1</text>
+  <text x="472" y="425" fill="#34d399" font-size="12" font-weight="700" text-anchor="middle">Zero Dropped Sessions</text>
+
+  <path d="M588 265 H650" stroke="#38bdf8" stroke-width="3"/>
+  <polygon points="650,258 664,265 650,272" fill="#38bdf8"/>
+  <path d="M588 455 H650" stroke="#34d399" stroke-width="3" stroke-dasharray="6 4"/>
+  <polygon points="650,448 664,455 650,462" fill="#34d399"/>
+
+  <!-- Step 3: Blue & Green Slots -->
+  <rect x="666" y="122" width="500" height="470" rx="14" fill="#0b172a" stroke="#244268" stroke-width="1.5"/>
+  <text x="916" y="152" fill="#38bdf8" font-size="12" font-weight="700" text-anchor="middle">3. PARALLEL SLOTS &amp; HEALTH VERIFICATION</text>
+
+  <!-- Blue Slot -->
+  <rect x="692" y="178" width="448" height="170" rx="12" fill="#0c2240" stroke="#3b82f6" stroke-width="2"/>
+  <text x="716" y="208" fill="#93c5fd" font-size="16" font-weight="800">BLUE DEPLOYMENT (Stable v1.0)</text>
+  <rect x="978" y="190" width="142" height="24" rx="12" fill="#1d4ed8"/>
+  <text x="1049" y="206" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">ACTIVE LIVE TRAFFIC</text>
+  <text x="716" y="238" fill="#cfe0f5" font-size="12.5">• Keeps serving users cleanly while Green boots up</text>
+  <text x="716" y="262" fill="#cfe0f5" font-size="12.5">• Kept warm during switchover window for instant fallback</text>
+  <text x="716" y="318" fill="#93c5fd" font-size="12" font-weight="700">Pods: app-blue-01 | app-blue-02 | app-blue-03</text>
+
+  <!-- Green Slot -->
+  <rect x="692" y="368" width="448" height="198" rx="12" fill="#0a2623" stroke="#10b981" stroke-width="2"/>
+  <text x="716" y="398" fill="#6ee7b7" font-size="16" font-weight="800">GREEN DEPLOYMENT (Candidate v1.1)</text>
+  <rect x="978" y="380" width="142" height="24" rx="12" fill="#059669"/>
+  <text x="1049" y="396" fill="#ffffff" font-size="11" font-weight="700" text-anchor="middle">HEALTH PROBE PASS</text>
+  <text x="716" y="428" fill="#d1fae5" font-size="12.5">1. Startup &amp; Readiness Probe checks `/health` HTTP 200</text>
+  <text x="716" y="452" fill="#d1fae5" font-size="12.5">2. Smoke test runs against preview route before cutover</text>
+  <text x="716" y="476" fill="#fda4af" font-size="12.5">3. If probe fails -&gt; Auto-abort / Rollback, Blue untouched</text>
+  <text x="716" y="534" fill="#6ee7b7" font-size="12" font-weight="700">Backward-compatible DB migrations protect live traffic</text>
+
+  <text x="34" y="662" fill="#38bdf8" font-size="13" font-weight="700">Key Skills:</text>
+  <text x="115" y="662" fill="#cbd5e1" font-size="13">Docker  ·  Kubernetes Probes  ·  Helm Revisions  ·  Blue-Green / Rolling Release  ·  Azure DevOps CI/CD</text>
+</svg>
