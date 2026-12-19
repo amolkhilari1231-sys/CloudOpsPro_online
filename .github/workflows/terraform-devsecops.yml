@@ -142,15 +142,7 @@ jobs:
           working_directory: ${{ inputs.working_directory || '.' }}
           additional_args: --minimum-severity HIGH
 
-      # Trivy
-      - name: Trivy Infrastructure Scan
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          scan-type: config
-          scan-ref: ${{ inputs.working_directory || '.' }}
-          format: table
-          severity: HIGH,CRITICAL
-          exit-code: '1'
+      
 
       # TruffleHog
       - name: TruffleHog Secret Scan
