@@ -122,3 +122,5 @@ All portfolio content is data-driven and organized under `src/content/` and `src
 - **Website**: [cloudopspro.online](https://cloudopspro.online)
 - **GitHub**: [github.com/amolkhilari1231-sys](https://github.com/amolkhilari1231-sys)
 - **LinkedIn**: [linkedin.com/in/amol-khilari-400b11375](https://www.linkedin.com/in/amol-khilari-400b11375/)
+
+add ymlpipeline
