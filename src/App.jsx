@@ -40,7 +40,6 @@ import TaskDetailModal from './components/TaskDetailModal';
 import JournalModal from './components/JournalModal';
 import ToolDetailModal from './components/ToolDetailModal';
 import {
-  engineeringStandards,
   findTool,
   journalEntries,
   PROFILE,
@@ -740,16 +739,6 @@ export default function App() {
                   onOpenSlideTarget={(targetPage) => navigateToPage(targetPage)}
                 />
               </div>
-            </section>
-
-            <section className="standards-strip" aria-label="Highlights">
-              {engineeringStandards.map((item) => (
-                <div className="standard-card" key={item.label}>
-                  <span className="standard-label">{item.label}</span>
-                  <strong className="standard-value">{item.value}</strong>
-                  <span className="standard-detail">{item.detail}</span>
-                </div>
-              ))}
             </section>
 
             <section className="section">

@@ -50,13 +50,6 @@ export const taskCategories = [
   'Linux & K8s'
 ];
 
-export const engineeringStandards = [
-  { label: 'Cloud & IT', value: '~5 Years IT', detail: 'IT Ops, Azure Cloud & DevOps' },
-  { label: 'IaC Practice', value: 'Modular HCL', detail: 'Root/Child + Blob Versioning' },
-  { label: 'DevSecOps Gate', value: '6+ Scanners', detail: 'tfsec, Trivy, TFLint, TruffleHog' },
-  { label: 'GitHub Labs', value: '22 Repos', detail: 'Axion, Landing Zones & Modules' }
-];
-
 export const services = [
   {
     id: 'azure-landing-zone',
