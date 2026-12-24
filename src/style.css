@@ -3893,6 +3893,89 @@ main,
   color: var(--text-dim);
 }
 
+.mig-outcomes-box {
+  margin-top: 2px;
+}
+
+.mig-visual-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.mig-visual-card {
+  padding: 15px 16px;
+  border-radius: 11px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-bright);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.mig-visual-card h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.mig-bar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.mig-bar-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mig-bar-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.mig-bar-meta strong {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text);
+}
+
+.mig-bar-track {
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.14);
+  overflow: hidden;
+}
+
+.mig-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.mig-bar-fill.tone-cyan {
+  background: linear-gradient(90deg, #0ea5e9, #38bdf8);
+}
+
+.mig-bar-fill.tone-blue {
+  background: linear-gradient(90deg, #2563eb, #60a5fa);
+}
+
+.mig-bar-fill.tone-emerald {
+  background: linear-gradient(90deg, #059669, #34d399);
+}
+
+.mig-bar-fill.tone-amber {
+  background: linear-gradient(90deg, #d97706, #fbbf24);
+}
+
 .mig-inventory-controls {
   display: flex;
   align-items: center;
@@ -4195,7 +4278,8 @@ main,
 }
 
 @media (max-width: 960px) {
-  .mig-azure-layout {
+  .mig-azure-layout,
+  .mig-visual-grid {
     grid-template-columns: 1fr;
   }
 

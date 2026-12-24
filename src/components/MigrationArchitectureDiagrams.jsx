@@ -229,6 +229,7 @@ export function TargetAzureArchitectureDiagram() {
               <ShieldCheck size={15} />
               <span>Security, Identity &amp; RBAC</span>
             </div>
+            <small>RGs: rg-management &amp; rg-hub-security</small>
             <ul>
               <li>Microsoft Entra ID &amp; Managed Identity</li>
               <li>Azure Key Vault + Network Security Groups</li>
@@ -244,6 +245,7 @@ export function TargetAzureArchitectureDiagram() {
               <Activity size={15} />
               <span>Storage, Backup &amp; Observability</span>
             </div>
+            <small>RG: rg-management · Recovery &amp; Log Analytics</small>
             <ul>
               <li>Azure Storage / Files &amp; Azure Backup Vault</li>
               <li>Azure Monitor &amp; Log Analytics Workspace</li>

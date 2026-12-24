@@ -300,6 +300,7 @@ describe('CloudOpsPro Multi-Page DevOps Portfolio', () => {
     );
 
     expect(screen.getByText(/Project Overview & Migration Objectives/i)).toBeInTheDocument();
+    expect(screen.getByText(/Expected Cloud Outcomes/i)).toBeInTheDocument();
     expect(screen.getByText(/Existing On-Premises Architecture \(20 Servers\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Target Microsoft Azure Hub-Spoke Architecture/i)).toBeInTheDocument();
     expect(screen.getByText(/10-Phase Migration Workflow/i)).toBeInTheDocument();
@@ -307,6 +308,9 @@ describe('CloudOpsPro Multi-Page DevOps Portfolio', () => {
     expect(screen.getByText(/Terraform Infrastructure as Code Implementation/i)).toBeInTheDocument();
     expect(screen.getByText(/GitHub Actions CI\/CD & Security Pipeline/i)).toBeInTheDocument();
     expect(screen.getByText(/20-Server Migration Inventory Dashboard/i)).toBeInTheDocument();
+    expect(screen.getByText(/OS & Environment Distribution/i)).toBeInTheDocument();
+    expect(screen.getByText(/Migration Waves \(20 Servers\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Migration Status \(Demo Lab\)/i)).toBeInTheDocument();
     expect(screen.getByText(/Migration Challenges & Engineering Solutions/i)).toBeInTheDocument();
     expect(screen.getByText(/Final Results \(Simulated Enterprise Migration Lab\)/i)).toBeInTheDocument();
 
@@ -319,6 +323,10 @@ describe('CloudOpsPro Multi-Page DevOps Portfolio', () => {
     // Verify interactive Terraform tab switching
     fireEvent.click(screen.getByRole('tab', { name: /modules\/security/i }));
     expect(screen.getByText(/terraform\/modules\/security\/main\.tf/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('tab', { name: /variables\.tf, outputs\.tf & tfvars/i }));
+    expect(
+      screen.getByText('terraform/variables.tf · outputs.tf · environments/prod/terraform.tfvars')
+    ).toBeInTheDocument();
 
     // Verify clickable Tools Used badge works inside MigrationProjectPage
     expect(

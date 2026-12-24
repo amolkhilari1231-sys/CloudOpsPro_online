@@ -89,6 +89,41 @@ export default function MigrationProjectPage({ project, onBack, onSelectTool }) 
     });
   }, [waveFilter, osFilter, serverSearch]);
 
+  const inventoryBreakdowns = useMemo(() => {
+    const total = migrationInventoryServers.length;
+    const countBy = (fn) => migrationInventoryServers.filter(fn).length;
+
+    return {
+      fleet: [
+        { label: 'Windows Servers', count: countBy((s) => s.os === 'Windows'), tone: 'cyan' },
+        { label: 'Linux Servers', count: countBy((s) => s.os === 'Linux'), tone: 'blue' },
+        { label: 'Production Fleet', count: countBy((s) => s.env === 'Production'), tone: 'emerald' },
+        {
+          label: 'Dev, QA & Testing',
+          count: countBy((s) => ['Dev', 'QA', 'Testing'].includes(s.env)),
+          tone: 'amber'
+        }
+      ],
+      waves: [
+        { label: 'Wave 1 · Identity & Files', count: countBy((s) => s.wave === 'Wave 1'), tone: 'cyan' },
+        { label: 'Wave 2 · Dev, QA & Test', count: countBy((s) => s.wave === 'Wave 2'), tone: 'blue' },
+        { label: 'Wave 3 · Prod Web & App', count: countBy((s) => s.wave === 'Wave 3'), tone: 'emerald' },
+        { label: 'Wave 4 · Prod SQL & Ops', count: countBy((s) => s.wave === 'Wave 4'), tone: 'amber' }
+      ],
+      statuses: [
+        { label: 'Migrated (Lab)', count: countBy((s) => s.status === 'Migrated (Lab)'), tone: 'emerald' },
+        {
+          label: 'Validated / Synced (Lab)',
+          count: countBy((s) => s.status === 'Validated (Lab)' || s.status === 'Synced (Lab)'),
+          tone: 'cyan'
+        },
+        { label: 'Cutover Ready', count: countBy((s) => s.status === 'Cutover Ready'), tone: 'blue' },
+        { label: 'Consolidated to PaaS', count: countBy((s) => s.status === 'Consolidated'), tone: 'amber' }
+      ],
+      total
+    };
+  }, []);
+
   const handleCopyCode = async (key, text) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -193,6 +228,18 @@ export default function MigrationProjectPage({ project, onBack, onSelectTool }) 
                 ))}
               </ul>
             </div>
+          </div>
+
+          <div className="guide-subbox mig-outcomes-box">
+            <h4>Expected Cloud Outcomes</h4>
+            <ul className="detail-checklist">
+              {migrationOverview.expectedOutcomes.map((outcome) => (
+                <li key={outcome}>
+                  <CheckCircle2 size={14} />
+                  <span>{outcome}</span>
+                </li>
+              ))}
+            </ul>
           </div>
 
           <div className="guide-note">
@@ -433,6 +480,37 @@ export default function MigrationProjectPage({ project, onBack, onSelectTool }) 
                 <span>{m.label}</span>
                 <strong>{m.value}</strong>
                 <small>{m.note}</small>
+              </div>
+            ))}
+          </div>
+
+          <div className="mig-visual-grid" aria-label="Migration inventory visual breakdown">
+            {[
+              { title: 'OS & Environment Distribution', items: inventoryBreakdowns.fleet },
+              { title: 'Migration Waves (20 Servers)', items: inventoryBreakdowns.waves },
+              { title: 'Migration Status (Demo Lab)', items: inventoryBreakdowns.statuses }
+            ].map((group) => (
+              <div className="mig-visual-card" key={group.title}>
+                <h4>{group.title}</h4>
+                <div className="mig-bar-list">
+                  {group.items.map((item) => {
+                    const pct = Math.round((item.count / inventoryBreakdowns.total) * 100);
+                    return (
+                      <div className="mig-bar-row" key={item.label}>
+                        <div className="mig-bar-meta">
+                          <span>{item.label}</span>
+                          <strong>{item.count} / {inventoryBreakdowns.total}</strong>
+                        </div>
+                        <div className="mig-bar-track" aria-hidden="true">
+                          <div
+                            className={`mig-bar-fill tone-${item.tone}`}
+                            style={{ width: `${pct}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
             ))}
           </div>

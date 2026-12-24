@@ -508,6 +508,40 @@ resource "azurerm_monitor_metric_alert" "high_cpu" {
     threshold        = 85
   }
 }`
+  },
+  {
+    id: 'vars-outputs',
+    label: 'variables.tf, outputs.tf & tfvars',
+    filename: 'terraform/variables.tf · outputs.tf · environments/prod/terraform.tfvars',
+    code: `# terraform/variables.tf
+variable "location" {
+  type        = string
+  description = "Primary Azure region for Landing Zone"
+  default     = "centralindia"
+}
+
+variable "common_tags" {
+  type        = map(string)
+  description = "Mandatory FinOps and governance tags"
+}
+
+# terraform/environments/prod/terraform.tfvars
+location = "centralindia"
+common_tags = {
+  environment = "production"
+  workload    = "erp-migration-lab"
+  managed_by  = "terraform"
+  owner       = "cloudopspro"
+}
+
+# terraform/outputs.tf
+output "hub_vnet_id" {
+  value = module.networking.hub_vnet_id
+}
+
+output "bastion_dns_name" {
+  value = module.security.bastion_dns_name
+}`
   }
 ];
 
